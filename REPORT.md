@@ -368,23 +368,108 @@ Findings:
 4. LLM latency (20–250 s per round) dwarfs evaluator time (≈ 1–70 ms per plan). We report *evaluator
    calls* as the search-cost measure and list wall-clock separately in `results/genai/*.json`.
 
-## 10. Qubit reuse (extension 3.3)
+## 10. Extensions
 
-Physical communication qubits are reset and reused after every teleportation, and a data slot vacated by
-a migration is reset and refilled by the next arriving qubit. In simulation this is made explicit by
-interval colouring of physical-qubit lifetimes. For example, qft_12's optimised plan cycles 44 e-bit halves
-through 6 physical communication qubits and uses 15 data slots, yet needs only 18 simultaneously live wires. The
-fidelity check confirms that every reused qubit is returned to |0⟩, since the ancilla norm is 1.
-Measure-and-reset of *logical* qubits that finish early, as in the GidNET idea, is not implemented.
+### 10.1 Qubit reuse (brief §3.3)
+
+**Inside the distributed machine.** Communication qubits are reset and reused after every
+teleportation, and a data slot vacated by a migration is reset and refilled. For example, qft_12's
+optimised plan cycles 44 e-bit halves through 6 physical communication qubits.
+
+**Logical qubit reuse** (`src/dqc/reuse.py`). A logical qubit's lifetime runs from its first to its
+last two-qubit gate; single-qubit gates outside that window can be delayed or advanced. When one
+qubit's lifetime ends before another's begins, the first is measured early and reset, and the second
+takes over the physical qubit. Interval colouring gives the minimum number of wires for this rule.
+The reuse edges cannot create a dependency cycle (argument in the module docstring).
+
+**Verification is exact.** Each `measure → reset` is replaced by a SWAP into a fresh record qubit,
+which is physically equivalent, and the full output distribution is computed by statevector.
+Shot-based TVD is reported as a secondary check.
+
+| circuit | logical qubits | physical qubits | exact TVD to original |
+|---|---|---|---|
+| GHZ chain 12 | 12 | **2** | 0 |
+| staircase (MPS-like) 12 | 12 | **2** | 0 |
+| Bernstein–Vazirani 12 | 12 | **7** | 7e-33 |
+| qft_8 / qft_12 / qv_10 / qaoa_12 / rcp_14 / clustered_10 | n | n | no reuse possible |
+
+The six main benchmarks cannot be compressed: every qubit takes part in two-qubit gates from the
+first layers to the last. While validating, a 3σ deviation in Aer's *sampled* BV output was traced to
+correlated sampler seeds; the exact check shows the transformed circuit is exact, which is why the
+exact check is primary. `results/reuse.json`, `scripts/run_reuse.py`.
+
+### 10.2 Noise-aware compilation
+
+`src/dqc/noise.py`. The noise model is an optional `noise` field in the network JSON:
+- e-bits are Werner states of fidelity F (a 2-qubit depolarising channel with λ = 4(1−F)/3);
+- local two-qubit gates, and the three CX of each SWAP, get 2-qubit depolarising noise p₂;
+- every qubit holding quantum information dephases while it waits between scheduled operations,
+  with Z-flip probability (1 − e^{−t/T})/2. Qubits known to be in |0⟩ after a reset or measurement
+  are skipped.
+
+*Estimate.* The schedule gives a product of per-event fidelity factors: a worst-case version
+`F_est` and a Haar-average version `F_est_avg`. The latter enters the cost as an optional
+`w_noise · (−ln F_est_avg)` term.
+
+*Simulation.* Both channels are Pauli channels, so each trajectory samples explicit Pauli errors
+(an exact unravelling) and runs the dynamic circuit on Aer. Cut plans use the same signed estimator
+as the reconstruction. As a check, a noiseless model returns fidelity 1.005 ± 0.009 for a cut plan;
+this also validates the cut reconstruction at the level of the full quantum state. Aer's Kraus-channel
+path failed on these dynamic circuits ("Kraus is empty"), which is why the Pauli unravelling is used.
+
+![noise](figures/noise.png)
+
+Setting: F = 0.97, T = 200 µs, p₂ = 0.002, 160 trajectories per plan, w_noise = 50.
+
+* **Fewer e-bits means higher fidelity.** Without any noise term, the cost-optimised plans already
+  keep far more fidelity than the baseline: qft_8 0.40 → 0.72, qv_8 0.21 → 0.52, qv_10 0.05 → 0.21.
+* **The estimate tracks simulation.** Pearson r = 0.96 (Spearman 0.92) between `F_est_avg` and
+  simulated fidelity over 18 plans, with mean absolute error 0.05. The worst-case `F_est` is at or
+  below the simulated value in 16/18 plans; the other two are within 1.3 standard errors.
+* **The noise term helps where cuts can replace noisy e-bits:** clustered_10 0.84 → **0.91**
+  (1 e-bit replaced by a cut) and rcp_10 0.38 → **0.50**. On qft_8 and qv_8 it ties. On qaoa_10 and
+  qv_10 it is lower (0.29 → 0.23, 0.21 → 0.15; differences of about 1.2σ and 1.3σ). The estimator
+  rewards shorter waits that the simulation does not reward as strongly. We report the term as
+  useful on some instances, not generally.
+
+`results/noise.json`, `scripts/run_noise.py`.
+
+### 10.3 Wire cutting
+
+`src/dqc/wirecut.py`, implemented from scratch. It moves a logical qubit from QPU A to QPU B at a
+chosen layer **without an e-bit**, using the identity
+ρ = ½[Tr ρ (|0⟩⟨0| + |1⟩⟨1|) + Σ_{P∈{X,Y,Z}} Tr(Pρ)(|P+⟩⟨P+| − |P−⟩⟨P−|)]. That gives 8 terms
+(measure basis on A, prepared eigenstate on B, sign (−1)^m), γ = 4, and a sampling overhead of 16.
+QPU A runs 4 fragment variants and QPU B runs 6; they share runs across terms, so **10 independent
+circuits replace the quantum link**. The splitter checks that only the cut wire crosses between the
+QPUs.
+
+| circuit | qubits | exact reconstruction TVD | TVD with 20 000 shots per fragment | parity (shots / exact) |
+|---|---|---|---|---|
+| handoff_6 | 6 | 4e-16 | 0.014 | −0.078 / −0.080 |
+| handoff_8 | 8 | 4e-16 | 0.020 | −0.019 / −0.017 |
+| handoff_10 | 10 | 5e-16 | 0.024 | 0.007 / 0.007 |
+
+Wire cutting is exact, but γ² = 16 makes it expensive. In the cost model a state teleportation
+(1 e-bit + 1 message) is almost always cheaper, so wire cutting is offered as a standalone primitive
+for links that are missing or very noisy. It is not chosen by the optimiser.
+`results/wirecut.json`, `scripts/run_wirecut.py`.
+
+### 10.4 Notebook walkthrough
+
+`notebooks/walkthrough.ipynb` is stored with executed outputs and rebuilt by
+`scripts/make_notebook.py`. It takes one circuit through baseline, packing, optimisation, a QPU
+fragment, Aer verification, noise, cutting-only execution, wire cutting and qubit reuse.
 
 ## 11. Assumptions and limitations
 
-* **Simulated network, ideal operations.** E-bits are perfect Bell pairs; there is no noise, decoherence
-  while waiting, or heralding failure. Makespan is a model estimate from the configured durations, not a
+* **Simulated network.** The main results use perfect e-bits; the noise study (§10.2) uses a simple
+  Pauli noise model without heralding failures, amplitude damping or crosstalk. Makespan is a model estimate from the configured durations, not a
   hardware measurement. The weights and durations are our own (§3).
 * **Gate set.** Gate packing is implemented for CP with Z-diagonal runs; packing across X-type runs
   (CX targets) and multi-control packing across QPUs are not.
-* **Cutting.** Only gate cutting of CP is implemented (no wire cutting). The number of cuts is capped at
+* **Cutting.** Gate cutting of CP is integrated in the optimiser; wire cutting (§10.3) is a standalone
+  primitive, not chosen by the optimiser. The number of cuts is capped at
   2 per plan (6² variants); sampling overhead grows as Π γ², so cutting large-angle gates is never chosen.
 * **Optimisation.** KL, windowed slicing and annealing are heuristics without optimality guarantees.
   Slice boundaries come from a fixed equal-CP-count grid (S ≤ 4) unless the LLM proposes its own. Groups

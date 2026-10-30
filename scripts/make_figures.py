@@ -206,6 +206,67 @@ def tables(summ, g):
     open(os.path.join(ROOT, "results/table_genai.md"), "w").write("\n".join(gl) + "\n")
 
 
+def fig_noise():
+    p = os.path.join(ROOT, "results/noise.json")
+    if not os.path.exists(p):
+        return
+    d = json.load(open(p))
+    rows = d["rows"]
+    names = list(dict.fromkeys(r["instance"] for r in rows))
+    labels = ["baseline", "optimised (noise-blind)", "optimised (noise-aware)"]
+    x = np.arange(len(names))
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4), gridspec_kw={"width_ratios": [2.2, 1]})
+    ax = axs[0]
+    for i, lab in enumerate(labels):
+        vals = [next(r for r in rows if r["instance"] == n and r["plan"] == lab) for n in names]
+        ax.bar(x + (i - 1) * 0.27, [v["F_sim"] for v in vals], 0.25, color=S[i], label=lab, zorder=3,
+               yerr=[v["F_sim_stderr"] for v in vals], ecolor=INK2, capsize=2, error_kw={"lw": 0.8})
+    ax.set_xticks(x, names)
+    ax.set_ylabel("simulated logical fidelity")
+    ax.set_ylim(0, 1)
+    ax.set_title(f"Noisy execution (e-bit F = {d['noise']['ebit_fidelity']}, T = {d['noise']['t_mem']:.0f} us, "
+                 f"p2 = {d['noise']['p2']})", loc="left")
+    ax.legend(loc="upper left", fontsize=8)
+    ax = axs[1]
+    for i, lab in enumerate(labels):
+        rr = [r for r in rows if r["plan"] == lab]
+        ax.scatter([r["F_est_avg"] for r in rr], [r["F_sim"] for r in rr], s=30, color=S[i], zorder=3,
+                   edgecolor=SURF, linewidth=1.5)
+    ax.plot([0, 1], [0, 1], color=INK2, lw=1, ls=":")
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1)
+    ax.set_xlabel("estimated from schedule (F_est_avg)")
+    ax.set_ylabel("simulated (Aer trajectories)")
+    ax.set_title("Estimate vs simulation", loc="left")
+    ax.grid(axis="x", color=GRID)
+    fig.tight_layout()
+    fig.savefig(f"{FIG}/noise.png", dpi=170)
+    plt.close(fig)
+
+
+def load_agent():
+    out = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "results/agent/*.json"))):
+        d = json.load(open(f))
+        out[d["instance"]] = d
+    return out
+
+
+def agent_table(a):
+    lines = ["| instance | no kicks | random kicks | LLM kicks | LLM kicks that beat the incumbent | valid LLM proposals |",
+             "|---|---|---|---|---|---|"]
+    for n in [n for n in ORDER if n in a]:
+        runs = a[n]["runs"]
+        m = {k: np.mean([r["cost"] for r in runs if r["kick"] == k]) for k in ("none", "random", "llm")}
+        llm = [r for r in runs if r["kick"] == "llm"]
+        beat = sum(r["kicks_beating_incumbent"] for r in llm)
+        props = [x for r in llm for x in r["kicks"]]
+        valid = sum(1 for x in props if x.get("valid"))
+        best = min(m.values())
+        f = lambda k: f"**{m[k]:.2f}**" if abs(m[k] - best) < 1e-6 else f"{m[k]:.2f}"
+        lines.append(f"| {n} | {f('none')} | {f('random')} | {f('llm')} | {beat} | {valid}/{len(props)} |")
+    open(os.path.join(ROOT, "results/table_agent.md"), "w").write("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     summ = load_summary() if os.path.exists(os.path.join(ROOT, "results/summary.json")) else {}
     g = load_genai()
@@ -216,4 +277,8 @@ if __name__ == "__main__":
     fig_genai(g)
     fig_timeline("qft_8")
     tables(summ, g)
+    fig_noise()
+    a = load_agent()
+    if a:
+        agent_table(a)
     print("figures ->", sorted(os.listdir(FIG)))

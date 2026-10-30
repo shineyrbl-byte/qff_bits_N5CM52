@@ -26,6 +26,9 @@ QuantumCircuit / QASM ──► IR (1q gates + CP(θ)) ──► partitioner ─
 * **Gate packing**: every CP between that control and any qubit on the remote QPU re-uses the same e-bit while the control only sees Z-diagonal gates (proved and checked in `tests/`). QFT-8: one e-bit covers 5 remote gates.
 * **Entanglement swapping** to create e-bits between QPUs that are not directly linked (line / ring networks).
 * **Gate cutting** of CP(θ) by a quasi-probability decomposition derived and implemented from scratch (no cutting library): 6 local terms with signed coefficients, γ = 1 + 2|sin(θ/2)|. Small-angle QFT phases are cheap to cut (γ² ≈ 1.05–1.4), CZ is expensive (γ² = 9); the optimiser trades this off against e-bits.
+* **Wire cutting** (8-term identity, from scratch): hand a qubit from one QPU to another with *no* e-bit; 10 independent fragment circuits replace the link.
+* **Noise-aware compilation**: imperfect e-bits, waiting-time dephasing and gate errors; a fidelity estimate from the schedule (r = 0.96 against noisy Aer trajectories) can be added to the cost.
+* **Qubit reuse** (§3.3): measure-and-reset finished logical qubits. A 12-qubit GHZ chain runs on 2 physical qubits, exactly.
 * Everything executes on **Qiskit Aer** as dynamic circuits with QPU-local registers (`Q0_d`, `Q0_c`, …), mid-circuit measurements and classical feed-forward, and is checked against the original circuit.
 
 ## Quick start
@@ -34,14 +37,19 @@ QuantumCircuit / QASM ──► IR (1q gates + CP(θ)) ──► partitioner ─
 uv venv --python 3.12 .venv && VIRTUAL_ENV=.venv uv pip install -r requirements.txt   # or: python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 export PYTHONPATH=src
 
-python -m pytest -q tests                 # 13 correctness tests (a few seconds)
+python -m pytest -q tests                 # 17 correctness tests (a few seconds)
 python scripts/demo.py                    # scripted walkthrough of every layer (~1 min)
+# notebooks/walkthrough.ipynb             # the same walkthrough + extensions, with saved outputs
 python scripts/make_figures.py            # figures + tables from saved results (no new jobs)
 
 # full reproduction (minutes to ~1 h):
 python scripts/run_experiments.py         # baseline vs ablation stages vs optimiser, Aer verification
 python scripts/run_scaling.py             # scaling study (cost metrics, up to 24 qubits)
-DQC_LLM_OFFLINE=1 python scripts/run_genai.py   # GenAI ablation replayed from cached LLM responses
+DQC_LLM_OFFLINE=1 python scripts/run_genai.py   # GenAI ablation v1 replayed from cached LLM responses
+DQC_LLM_OFFLINE=1 python scripts/run_agent.py   # GenAI v2 (interleaved agent) ablation, replayed from cache
+python scripts/run_noise.py               # noise-aware compilation + noisy Aer trajectories
+python scripts/run_reuse.py               # qubit reuse, exact verification
+python scripts/run_wirecut.py             # wire cutting, exact + shot reconstruction
 ```
 
 `run_genai.py` without `DQC_LLM_OFFLINE` makes new LLM calls through `ANTHROPIC_API_KEY` (Anthropic SDK) or, if no key is set, the local `claude` CLI. No credentials are stored in the repository.
@@ -57,7 +65,8 @@ DQC_LLM_OFFLINE=1 python scripts/run_genai.py   # GenAI ablation replayed from c
   "links": [{"a": 0, "b": 1, "ebit_rate": 0.25}, ...],          // e-bits per us, one at a time per link
   "durations": {"single_qubit": 0.05, "two_qubit": 0.3, "measure": 1.0, "reset": 0.5, "classical_latency": 1.0},
   "weights":   {"ebit": 1.0, "sampling": 1.0, "makespan": 0.05, "messages": 0.1},
-  "tolerance": {"fidelity": 0.999, "tvd": 0.05}, "max_cuts": 2 }
+  "tolerance": {"fidelity": 0.999, "tvd": 0.05}, "max_cuts": 2,
+  "noise": {"ebit_fidelity": 0.97, "t_mem": 200.0, "p2": 0.002} }   // optional; weights.noise adds -ln F to the cost
 ```
 
 Cost: `C = 1.0·N_ebit + 1.0·O_sampling + 0.05·T_makespan[us] + 0.1·N_messages` (same weights for every method).
@@ -76,6 +85,11 @@ Cost: `C = 1.0·N_ebit + 1.0·O_sampling + 0.05·T_makespan[us] + 0.1·N_message
 | `src/dqc/cost.py` | cost model + independent hard-constraint validator |
 | `src/dqc/optimizer.py` | baseline, heuristic seeds, greedy cuts, simulated annealing |
 | `src/dqc/genai.py` | LLM proposal → validation → evaluation → feedback loop (cached) |
+| `src/dqc/agent.py` | GenAI v2: annealing interleaved with LLM / random / no kicks |
+| `src/dqc/noise.py` | noise model, schedule-based fidelity estimate, Pauli-trajectory simulation |
+| `src/dqc/wirecut.py` | wire cutting: fragments, signed reconstruction |
+| `src/dqc/reuse.py` | logical qubit reuse (measure + reset), exact verification |
+| `notebooks/` | executed walkthrough notebook |
 | `scripts/` | experiments, scaling, GenAI ablation, figures, demo |
 | `results/` | saved metrics (`summary.json`, `table_*.md`, per-instance comm plans, timelines, per-QPU fragments in OpenQASM 3, GenAI logs, LLM cache) |
 | `figures/` | plots produced by `make_figures.py` |
