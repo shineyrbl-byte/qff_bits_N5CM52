@@ -368,6 +368,57 @@ Findings:
 4. LLM latency (20–250 s per round) dwarfs evaluator time (≈ 1–70 ms per plan). We report *evaluator
    calls* as the search-cost measure and list wall-clock separately in `results/genai/*.json`.
 
+### 9.1 GenAI v2: the LLM inside the search loop
+
+Version 1 showed the LLM only the initial heuristic plan. Version 2 (`src/dqc/agent.py`) puts it
+*inside* the search, as the brief suggests ("an agent that proposes a partition, calls a cost
+evaluator and correctness validator, reads the feedback, and iterates"):
+
+1. Annealing runs for a phase.
+2. The LLM sees the annealer's **current best plan**, a **coverage report** for that plan, and the
+   validator's feedback on its earlier proposals. The coverage report lists which packed groups cover
+   only one gate (wasted e-bits) and which migrations and cuts the plan uses.
+3. The LLM proposes 4 plans. The next phase anneals half from the best proposal and half from the
+   incumbent.
+4. Steps 1–3 repeat for 3 rounds within a budget of 400 evaluator calls.
+
+**Ablation with a diversification control.** The only variable is the source of the injected plans:
+*no kicks* (pure annealing), *random kicks* (the incumbent perturbed by 6–12 random moves), or *LLM
+kicks*. Everything else is identical: 9 instances × 2 seeds, same budget and annealing schedule, and
+every kick validated and counted against the budget.
+
+| instance | no kicks | random kicks | LLM kicks | LLM kicks that beat the incumbent | valid LLM proposals |
+|---|---|---|---|---|---|
+| qft_8 | **5.98** | **5.98** | **5.98** | 1 | 20/24 |
+| qft_12 | 29.42 | 29.40 | **29.39** | 0 | 20/20 |
+| qv_8 | **9.53** | **9.53** | **9.53** | 0 | 24/24 |
+| qv_10 | **23.52** | **23.52** | **23.52** | 0 | 24/24 |
+| qaoa_10 | **14.78** | **14.78** | 15.43 | 5 | 24/24 |
+| qaoa_12 | **21.28** | **21.28** | **21.28** | 0 | 24/24 |
+| rcp_10 | **17.83** | 18.45 | 18.15 | 6 | 24/24 |
+| rcp_14 | 30.74 | 30.74 | **30.72** | 1 | 22/24 |
+| clustered_10 | **3.04** | **3.04** | **3.04** | 0 | 22/24 |
+
+(mean final cost over 2 seeds; bold = best)
+
+* **The LLM finds improvements that random variety does not.** At the moment they were injected,
+  **13 of 212 LLM proposals beat the annealer's incumbent**, versus **0 of 216 random kicks**. The
+  incumbents improved were on rcp_10 (6), qaoa_10 (5), qft_8 (1) and rcp_14 (1). 204/212 proposals
+  were valid; the rest exceeded a QPU's capacity and were rejected by the validator.
+* **Final quality is mostly unchanged.** Per run, LLM kicks vs no kicks: 4 better, 12 equal, 2 worse.
+  LLM kicks vs random kicks: 5 better, 12 equal, 1 worse. The gains are small (qft_12 29.39 vs 29.42,
+  rcp_14 30.72 vs 30.74). The losses are on qaoa_10 (15.43 vs 14.78) and rcp_10 (18.15 vs 17.83):
+  annealing from the LLM's better point used budget that pure annealing spent finding an even better
+  region later.
+* **Cost.** About 33 minutes of LLM time in total (37 s per call on average), against milliseconds per
+  evaluator call.
+
+**Conclusion.** The LLM makes a real contribution: it is the only source of non-local improvements
+the annealer had not found, and every one of them passed the deterministic validator. On these
+instances, however, a well-tuned deterministic search under the same evaluator budget reaches
+essentially the same final cost. We do not attribute the optimiser's results to the LLM.
+`results/agent/*.json`, `scripts/run_agent.py`, `results/table_agent.md`.
+
 ## 10. Extensions
 
 ### 10.1 Qubit reuse (brief §3.3)
