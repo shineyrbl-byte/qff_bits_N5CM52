@@ -1,0 +1,47 @@
+[
+ {
+  "circuit": "handoff_6",
+  "n": 6,
+  "cut_qubit": 2,
+  "cut_layer": 17,
+  "exact_tvd": 4.0917789989602937e-16,
+  "shot_tvd": 0.013848837242524673,
+  "tvd_floor_equal_shots": 0.006574605087770831,
+  "parity_shot": -0.07778904,
+  "parity_exact": -0.08002584515455605,
+  "fragment_runs": 10,
+  "joint_terms": 8,
+  "gamma": 4.0,
+  "shots_total": 200000
+ },
+ {
+  "circuit": "handoff_8",
+  "n": 8,
+  "cut_qubit": 3,
+  "cut_layer": 19,
+  "exact_tvd": 3.6358762205948754e-16,
+  "shot_tvd": 0.020370863508286187,
+  "tvd_floor_equal_shots": 0.011695101694005616,
+  "parity_shot": -0.01870269499999997,
+  "parity_exact": -0.01710766482430824,
+  "fragment_runs": 10,
+  "joint_terms": 8,
+  "gamma": 4.0,
+  "shots_total": 200000
+ },
+ {
+  "circuit": "handoff_10",
+  "n": 10,
+  "cut_qubit": 4,
+  "cut_layer": 21,
+  "exact_tvd": 4.728779969164968e-16,
+  "shot_tvd": 0.023576356367313138,
+  "tvd_floor_equal_shots": 0.019280128041972093,
+  "parity_shot": 0.006511264999999993,
+  "parity_exact": 0.007259668401913665,
+  "fragment_runs": 10,
+  "joint_terms": 8,
+  "gamma": 4.0,
+  "shots_total": 200000
+ }
+]

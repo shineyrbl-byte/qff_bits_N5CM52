@@ -115,3 +115,51 @@ def test_cut_reconstruction_mixed_and_fragments():
     assert abs(r["parity"] - r["parity_ref"]) < 0.05
     r2 = run_shots(prog, sch, net, c, shots=20000)
     assert abs(r2["parity"] - r2["parity_ref"]) < 4 * r2["parity_std"] + 0.01
+
+
+# ---------------------------------------------------------------- extensions
+def test_noiseless_trajectories_give_fidelity_one_even_with_cuts():
+    from dqc.noise import NoiseModel, simulate_fidelity
+    c = B.qft(6, seed=2)
+    net = make_network("t", 2, 4)
+    a = np.array([[0, 0, 0, 1, 1, 1]])
+    nl = [o for o in c.two_qubit_ops if a[0][o.qubits[0]] != a[0][o.qubits[1]]]
+    plan = Plan([0, c.n_layers], a, frozenset([min(nl, key=lambda o: abs(o.theta)).idx]))
+    prog, sch = _run(c, net, plan)
+    r = simulate_fidelity(prog, sch, net, c, NoiseModel(1.0, 1e12, 0.0), trajectories=64)
+    assert abs(r["F_sim"] - 1) < 4 * r["F_sim_stderr"] + 0.02
+
+
+def test_noise_lowers_fidelity_and_estimate_tracks_it():
+    from dqc.noise import NoiseModel, estimate, simulate_fidelity
+    c = B.qft(6, seed=3)
+    net = make_network("t", 2, 4)
+    prog, sch = _run(c, net, Plan([0, c.n_layers], np.array([[0, 0, 0, 1, 1, 1]])))
+    nm = NoiseModel(0.9, 100.0, 0.005)
+    sim = simulate_fidelity(prog, sch, net, c, nm, trajectories=96)
+    est = estimate(prog, sch, nm)
+    assert sim["F_sim"] < 0.97
+    assert est["F_est"] <= sim["F_sim"] + 4 * sim["F_sim_stderr"]      # worst-case estimate is a lower bound
+
+
+def test_qubit_reuse_is_exact():
+    from dqc.reuse import exact_distribution, reuse_circuit
+    from dqc.controller import reference, tvd
+    qc = QuantumCircuit(8)
+    qc.h(0)
+    for i in range(7):
+        qc.cx(i, i + 1)
+        qc.ry(0.2 * i + 0.1, i)
+    c = normalize(qc, "chain")
+    rq, info = reuse_circuit(c)
+    assert info["physical_qubits"] == 2
+    assert tvd(exact_distribution(rq, c.n), reference(c)[1]) < 1e-12
+
+
+def test_wire_cut_reconstruction_is_exact():
+    from dqc.wirecut import handoff_circuit, reconstruct
+    from dqc.controller import reference, tvd
+    c = handoff_circuit(size=3, depth=2, seed=4)
+    m = c.meta
+    P, info = reconstruct(c, m["handoff_qubit"], m["cut_layer"], m["group_a"], m["group_b"])
+    assert tvd(P, reference(c)[1]) < 1e-12 and info["fragment_runs"] == 10

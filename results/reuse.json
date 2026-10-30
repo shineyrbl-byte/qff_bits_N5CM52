@@ -1,0 +1,68 @@
+[
+ {
+  "circuit": "bv_12",
+  "logical_qubits": 12,
+  "physical_qubits": 7,
+  "tvd": 0.016499999999999987,
+  "tvd_floor_mean": 0.004569166666666673,
+  "tvd_floor_p99": 0.014396250000000006,
+  "outside_support": 0.0,
+  "shots": 8000,
+  "exact_tvd": 7.213341736592699e-33,
+  "passed": true
+ },
+ {
+  "circuit": "ghz_chain_12",
+  "logical_qubits": 12,
+  "physical_qubits": 2,
+  "tvd": 0.13016650756329642,
+  "tvd_floor_mean": 0.1313613455171833,
+  "tvd_floor_p99": 0.138795221615022,
+  "outside_support": 0.0,
+  "shots": 8000,
+  "exact_tvd": 0.0,
+  "passed": true
+ },
+ {
+  "circuit": "staircase_12",
+  "logical_qubits": 12,
+  "physical_qubits": 2,
+  "tvd": 0.07607824638540585,
+  "tvd_floor_mean": 0.07275722781063715,
+  "tvd_floor_p99": 0.08187391293398437,
+  "outside_support": 0.0,
+  "shots": 8000,
+  "exact_tvd": 0.0,
+  "passed": true
+ },
+ {
+  "circuit": "qft_8",
+  "logical_qubits": 8,
+  "physical_qubits": 8
+ },
+ {
+  "circuit": "qft_12",
+  "logical_qubits": 12,
+  "physical_qubits": 12
+ },
+ {
+  "circuit": "qv_10",
+  "logical_qubits": 10,
+  "physical_qubits": 10
+ },
+ {
+  "circuit": "qaoa_12",
+  "logical_qubits": 12,
+  "physical_qubits": 12
+ },
+ {
+  "circuit": "rcp_14",
+  "logical_qubits": 14,
+  "physical_qubits": 14
+ },
+ {
+  "circuit": "clustered_10",
+  "logical_qubits": 10,
+  "physical_qubits": 10
+ }
+]

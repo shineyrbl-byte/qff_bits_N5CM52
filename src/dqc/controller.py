@@ -116,7 +116,7 @@ class CompressedLayout:
 
 
 def build_circuit(prog: Program, sched: Schedule, net: Network, variant=None, measure=True,
-                  save_statevector=False, qpu_filter=None, compress=False):
+                  save_statevector=False, qpu_filter=None, compress=False, noise=None, pershot=False, rng=None):
     """Global dynamic circuit (or one QPU's fragment if qpu_filter is set).
 
     compress=False: faithful QPU-local registers (Q0_d, Q0_c, ...).
@@ -143,6 +143,10 @@ def build_circuit(prog: Program, sched: Schedule, net: Network, variant=None, me
         for (cid, _, th, _, _), j in zip(prog.cut_list, variant):
             _, la, lb = cp_cut_terms(th)[j]
             labels[(cid, 0)], labels[(cid, 1)] = la, lb
+    if noise is not None:
+        from .noise import after_op_noise, idle_gaps, sample_dephasing
+        gaps = idle_gaps(prog, sched)
+        rng = rng if rng is not None else np.random.default_rng(0)
     for i in sched.order:
         o = prog.ops[i]
         if qpu_filter is not None and qpu_filter not in o.qpus:
@@ -154,8 +158,13 @@ def build_circuit(prog: Program, sched: Schedule, net: Network, variant=None, me
             a, b = ebit_of(i, o)
             qc.h(a)
             qc.cx(a, b)
+            if noise is not None:
+                after_op_noise(qc, o, None, noise, rng, ebit_wires=(a, b))
             continue
         w = wires_of(i, o)
+        if noise is not None:
+            for r, t in gaps[i]:
+                sample_dephasing(qc, w[o.refs.index(r)], t, noise, rng)
         if k in ("g1", "g2"):
             qc.append(make_gate(o.gate, o.params), w)
         elif k == "swap":
@@ -170,8 +179,10 @@ def build_circuit(prog: Program, sched: Schedule, net: Network, variant=None, me
         elif k == "cut":
             cid, side = o.cut
             apply_label(qc, labels[(cid, side)], w[0], cutreg[cid])
+        if noise is not None and k in ("g2", "swap"):
+            after_op_noise(qc, o, w, noise, rng)
     if save_statevector:
-        qc.save_statevector()
+        qc.save_statevector(pershot=pershot)
     if measure:
         for q, (p, s) in prog.final_slot.items():
             if qpu_filter is None or qpu_filter == p:

@@ -38,6 +38,7 @@ class Weights:
     sampling: float = 1.0
     makespan: float = 0.05
     messages: float = 0.1
+    noise: float = 0.0      # weight on -ln(F_est) when the network has a noise model
 
 
 @dataclass
@@ -49,6 +50,7 @@ class Network:
     weights: Weights = field(default_factory=Weights)
     tolerance: dict = field(default_factory=lambda: {"fidelity": 0.999, "tvd": 0.05})
     max_cuts: int = 2
+    noise: dict = None          # optional: {"ebit_fidelity", "t_mem", "p2"}, see noise.py
 
     def __post_init__(self):
         self.g = nx.Graph()
@@ -88,6 +90,7 @@ class Network:
             weights=Weights(**d.get("weights", {})),
             tolerance=d.get("tolerance", {"fidelity": 0.999, "tvd": 0.05}),
             max_cuts=d.get("max_cuts", 2),
+            noise=d.get("noise"),
         )
 
     @classmethod
@@ -104,6 +107,7 @@ class Network:
             "weights": asdict(self.weights),
             "tolerance": self.tolerance,
             "max_cuts": self.max_cuts,
+            **({"noise": self.noise} if self.noise else {}),
         }
 
 

@@ -105,11 +105,16 @@ def evaluate(circ, net: Network, plan: Plan, packing=True, choice="lookahead", c
     st = prog.stats
     o_s = sampling_overhead(st["cut_thetas"])
     cost = w.ebit * st["ebits"] + w.sampling * o_s + w.makespan * sched.makespan + w.messages * st["messages"]
+    nest = None
+    if net.noise:
+        from .noise import NoiseModel, estimate
+        nest = estimate(prog, sched, NoiseModel.from_net(net))
+        cost += w.noise * (-np.log(nest["F_est_avg"]))
     res = {"feasible": True, "cost": cost, "ebits": st["ebits"], "sampling_overhead": o_s,
            "makespan": sched.makespan, "messages": st["messages"], "n_cuts": st["n_cuts"],
            "state_teleports": st["n_state_teleports"], "gate_teleports": st["n_gate_teleports"],
            "ebits_per_2q_gate": st["ebits_per_2q_gate"], "peak_comm": sched.peak_comm,
-           "peak_data": sched.peak_data, "eval_ms": 1e3 * (time.perf_counter() - t0),
+           "peak_data": sched.peak_data, "F_est": nest["F_est"] if nest else None, "F_est_avg": nest["F_est_avg"] if nest else None, "eval_ms": 1e3 * (time.perf_counter() - t0),
            "_prog": prog, "_sched": sched}
     if check:
         viol = validate(prog, sched, net)

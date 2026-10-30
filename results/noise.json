@@ -1,0 +1,944 @@
+{
+ "noise": {
+  "ebit_fidelity": 0.97,
+  "t_mem": 200.0,
+  "p2": 0.002
+ },
+ "w_noise": 50.0,
+ "rows": [
+  {
+   "instance": "qft_8",
+   "plan": "baseline",
+   "cost_no_noise_term": 21.382499999999997,
+   "ebits": 15,
+   "makespan": 67.64999999999995,
+   "messages": 30,
+   "n_cuts": 0,
+   "sampling_overhead": 0.0,
+   "F_est": 0.17117915306180775,
+   "F_est_avg": 0.2629763261398657,
+   "F_sim": 0.396291079377545,
+   "F_sim_stderr": 0.030890036170996494,
+   "trajectories": 160,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     17
+    ],
+    "assign": [
+     [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1
+     ]
+    ],
+    "cuts": [],
+    "source": "static_kl"
+   }
+  },
+  {
+   "instance": "qft_8",
+   "plan": "optimised (noise-blind)",
+   "cost_no_noise_term": 5.975901243965277,
+   "ebits": 4,
+   "makespan": 23.400000000000006,
+   "messages": 6,
+   "n_cuts": 1,
+   "sampling_overhead": 0.20590124396527765,
+   "F_est": 0.5867713144936789,
+   "F_est_avg": 0.6671996149765673,
+   "F_sim": 0.7219132358940888,
+   "F_sim_stderr": 0.034014480599215365,
+   "trajectories": 166,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     8,
+     10,
+     17
+    ],
+    "assign": [
+     [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+     ]
+    ],
+    "cuts": [
+     29
+    ],
+    "source": "windowed_S3"
+   }
+  },
+  {
+   "instance": "qft_8",
+   "plan": "optimised (noise-aware)",
+   "cost_no_noise_term": 6.209197810197004,
+   "ebits": 4,
+   "makespan": 23.100000000000005,
+   "messages": 6,
+   "n_cuts": 2,
+   "sampling_overhead": 0.4541978101970041,
+   "F_est": 0.5955932184289379,
+   "F_est_avg": 0.6740271290810842,
+   "F_sim": 0.7244973265760983,
+   "F_sim_stderr": 0.03647718867669511,
+   "trajectories": 273,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     8,
+     10,
+     17
+    ],
+    "assign": [
+     [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+     ]
+    ],
+    "cuts": [
+     29,
+     36
+    ],
+    "source": "windowed_S3"
+   }
+  },
+  {
+   "instance": "qv_8",
+   "plan": "baseline",
+   "cost_no_noise_term": 25.669999999999995,
+   "ebits": 18,
+   "makespan": 81.39999999999989,
+   "messages": 36,
+   "n_cuts": 0,
+   "sampling_overhead": 0.0,
+   "F_est": 0.13224705144080384,
+   "F_est_avg": 0.213583021841818,
+   "F_sim": 0.20680873772074,
+   "F_sim_stderr": 0.027361527154423616,
+   "trajectories": 160,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     34
+    ],
+    "assign": [
+     [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "cuts": [],
+    "source": "static_kl"
+   }
+  },
+  {
+   "instance": "qv_8",
+   "plan": "optimised (noise-blind)",
+   "cost_no_noise_term": 9.5275,
+   "ebits": 7,
+   "makespan": 34.55,
+   "messages": 8,
+   "n_cuts": 0,
+   "sampling_overhead": 0.0,
+   "F_est": 0.44012000866760426,
+   "F_est_avg": 0.5299495357061343,
+   "F_sim": 0.5218961799839238,
+   "F_sim_stderr": 0.035271472937141,
+   "trajectories": 160,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     10,
+     17,
+     26,
+     34
+    ],
+    "assign": [
+     [
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0
+     ]
+    ],
+    "cuts": [],
+    "source": "windowed_S4"
+   }
+  },
+  {
+   "instance": "qv_8",
+   "plan": "optimised (noise-aware)",
+   "cost_no_noise_term": 10.960734281444578,
+   "ebits": 6,
+   "makespan": 28.400000000000006,
+   "messages": 6,
+   "n_cuts": 1,
+   "sampling_overhead": 2.940734281444579,
+   "F_est": 0.49898945493646035,
+   "F_est_avg": 0.5822185998011967,
+   "F_sim": 0.5216329876517827,
+   "F_sim_stderr": 0.052940326061460236,
+   "trajectories": 160,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     10,
+     17,
+     26,
+     34
+    ],
+    "assign": [
+     [
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0
+     ]
+    ],
+    "cuts": [
+     111
+    ],
+    "source": "windowed_S4"
+   }
+  },
+  {
+   "instance": "rcp_10",
+   "plan": "baseline",
+   "cost_no_noise_term": 19.337500000000002,
+   "ebits": 14,
+   "makespan": 50.749999999999986,
+   "messages": 28,
+   "n_cuts": 0,
+   "sampling_overhead": 0.0,
+   "F_est": 0.1966715963803485,
+   "F_est_avg": 0.29108108158881824,
+   "F_sim": 0.3150816834851442,
+   "F_sim_stderr": 0.034182305521629826,
+   "trajectories": 160,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     12
+    ],
+    "assign": [
+     [
+      2,
+      2,
+      0,
+      1,
+      0,
+      1,
+      2,
+      1,
+      2,
+      0
+     ]
+    ],
+    "cuts": [],
+    "source": "static_kl"
+   }
+  },
+  {
+   "instance": "rcp_10",
+   "plan": "optimised (noise-blind)",
+   "cost_no_noise_term": 16.71010222304194,
+   "ebits": 12,
+   "makespan": 35.54999999999999,
+   "messages": 20,
+   "n_cuts": 1,
+   "sampling_overhead": 0.9326022230419404,
+   "F_est": 0.27834965498322056,
+   "F_est_avg": 0.3731402781832267,
+   "F_sim": 0.3754082152146175,
+   "F_sim_stderr": 0.04305840550020136,
+   "trajectories": 162,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     3,
+     7,
+     9,
+     12
+    ],
+    "assign": [
+     [
+      1,
+      2,
+      0,
+      1,
+      0,
+      1,
+      2,
+      1,
+      2,
+      0
+     ],
+     [
+      2,
+      2,
+      0,
+      1,
+      0,
+      1,
+      2,
+      1,
+      2,
+      0
+     ],
+     [
+      2,
+      1,
+      0,
+      0,
+      0,
+      1,
+      2,
+      1,
+      2,
+      0
+     ],
+     [
+      2,
+      1,
+      0,
+      0,
+      0,
+      1,
+      2,
+      2,
+      2,
+      0
+     ]
+    ],
+    "cuts": [
+     31
+    ],
+    "source": "windowed_S4"
+   }
+  },
+  {
+   "instance": "rcp_10",
+   "plan": "optimised (noise-aware)",
+   "cost_no_noise_term": 19.292451352506653,
+   "ebits": 12,
+   "makespan": 43.14999999999999,
+   "messages": 24,
+   "n_cuts": 2,
+   "sampling_overhead": 2.73495135250665,
+   "F_est": 0.26952580561141326,
+   "F_est_avg": 0.3664504711669694,
+   "F_sim": 0.4978363485939515,
+   "F_sim_stderr": 0.05286394568577529,
+   "trajectories": 253,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     7,
+     12
+    ],
+    "assign": [
+     [
+      2,
+      2,
+      1,
+      1,
+      0,
+      1,
+      2,
+      1,
+      2,
+      0
+     ],
+     [
+      2,
+      2,
+      1,
+      1,
+      0,
+      1,
+      2,
+      1,
+      2,
+      0
+     ]
+    ],
+    "cuts": [
+     31,
+     87
+    ],
+    "source": "windowed_S2"
+   }
+  },
+  {
+   "instance": "qaoa_10",
+   "plan": "baseline",
+   "cost_no_noise_term": 16.497500000000002,
+   "ebits": 12,
+   "makespan": 41.94999999999999,
+   "messages": 24,
+   "n_cuts": 0,
+   "sampling_overhead": 0.0,
+   "F_est": 0.24621208836110492,
+   "F_est_avg": 0.3449524829690257,
+   "F_sim": 0.24989554455702398,
+   "F_sim_stderr": 0.03383888439240214,
+   "trajectories": 160,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     33
+    ],
+    "assign": [
+     [
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      2,
+      0
+     ]
+    ],
+    "cuts": [],
+    "source": "static_kl"
+   }
+  },
+  {
+   "instance": "qaoa_10",
+   "plan": "optimised (noise-blind)",
+   "cost_no_noise_term": 14.145,
+   "ebits": 10,
+   "makespan": 42.899999999999984,
+   "messages": 20,
+   "n_cuts": 0,
+   "sampling_overhead": 0.0,
+   "F_est": 0.2594394490645592,
+   "F_est_avg": 0.36483522560110343,
+   "F_sim": 0.29214435200413175,
+   "F_sim_stderr": 0.03570148557921981,
+   "trajectories": 160,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     33
+    ],
+    "assign": [
+     [
+      0,
+      1,
+      0,
+      2,
+      2,
+      2,
+      0,
+      0,
+      2,
+      1
+     ]
+    ],
+    "cuts": [],
+    "source": "static_kl"
+   }
+  },
+  {
+   "instance": "qaoa_10",
+   "plan": "optimised (noise-aware)",
+   "cost_no_noise_term": 14.132499999999999,
+   "ebits": 10,
+   "makespan": 42.64999999999998,
+   "messages": 20,
+   "n_cuts": 0,
+   "sampling_overhead": 0.0,
+   "F_est": 0.2723747571363105,
+   "F_est_avg": 0.37681715283960204,
+   "F_sim": 0.2287287632232835,
+   "F_sim_stderr": 0.03299320398981649,
+   "trajectories": 160,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     33
+    ],
+    "assign": [
+     [
+      2,
+      1,
+      1,
+      2,
+      0,
+      1,
+      2,
+      2,
+      0,
+      1
+     ]
+    ],
+    "cuts": [
+     72
+    ],
+    "source": "static_kl"
+   }
+  },
+  {
+   "instance": "qv_10",
+   "plan": "baseline",
+   "cost_no_noise_term": 45.205,
+   "ebits": 33,
+   "makespan": 112.09999999999991,
+   "messages": 66,
+   "n_cuts": 0,
+   "sampling_overhead": 0.0,
+   "F_est": 0.026757161557896245,
+   "F_est_avg": 0.06281137059990528,
+   "F_sim": 0.05049710814121307,
+   "F_sim_stderr": 0.013268525270126525,
+   "trajectories": 160,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     46
+    ],
+    "assign": [
+     [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      0,
+      2,
+      2,
+      0
+     ]
+    ],
+    "cuts": [],
+    "source": "static_kl"
+   }
+  },
+  {
+   "instance": "qv_10",
+   "plan": "optimised (noise-blind)",
+   "cost_no_noise_term": 23.518418763738975,
+   "ebits": 17,
+   "makespan": 54.19999999999993,
+   "messages": 26,
+   "n_cuts": 2,
+   "sampling_overhead": 1.2084187637389765,
+   "F_est": 0.17029388058351427,
+   "F_est_avg": 0.25215761317775975,
+   "F_sim": 0.21151807375391402,
+   "F_sim_stderr": 0.03831776324067546,
+   "trajectories": 267,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     11,
+     23,
+     35,
+     46
+    ],
+    "assign": [
+     [
+      2,
+      1,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+     ],
+     [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      1,
+      2,
+      2,
+      0
+     ],
+     [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      0,
+      2,
+      2,
+      1
+     ],
+     [
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      2,
+      2,
+      1
+     ]
+    ],
+    "cuts": [
+     139,
+     266
+    ],
+    "source": "windowed_S4"
+   }
+  },
+  {
+   "instance": "qv_10",
+   "plan": "optimised (noise-aware)",
+   "cost_no_noise_term": 23.66696093311342,
+   "ebits": 17,
+   "makespan": 55.74999999999994,
+   "messages": 26,
+   "n_cuts": 2,
+   "sampling_overhead": 1.2794609331134197,
+   "F_est": 0.16465782666525672,
+   "F_est_avg": 0.2466917062265842,
+   "F_sim": 0.1497532116894552,
+   "F_sim_stderr": 0.03336716967724495,
+   "trajectories": 265,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     11,
+     23,
+     35,
+     46
+    ],
+    "assign": [
+     [
+      2,
+      1,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+     ],
+     [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      1,
+      2,
+      2,
+      0
+     ],
+     [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      0,
+      2,
+      2,
+      1
+     ],
+     [
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      2,
+      2,
+      1
+     ]
+    ],
+    "cuts": [
+     241,
+     266
+    ],
+    "source": "windowed_S4"
+   }
+  },
+  {
+   "instance": "clustered_10",
+   "plan": "baseline",
+   "cost_no_noise_term": 3.04,
+   "ebits": 2,
+   "makespan": 12.800000000000004,
+   "messages": 4,
+   "n_cuts": 0,
+   "sampling_overhead": 0.0,
+   "F_est": 0.8090041892895564,
+   "F_est_avg": 0.8449378065308164,
+   "F_sim": 0.8441868577809352,
+   "F_sim_stderr": 0.026859715986476247,
+   "trajectories": 160,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     23
+    ],
+    "assign": [
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "cuts": [],
+    "source": "static_kl"
+   }
+  },
+  {
+   "instance": "clustered_10",
+   "plan": "optimised (noise-blind)",
+   "cost_no_noise_term": 3.04,
+   "ebits": 2,
+   "makespan": 12.800000000000004,
+   "messages": 4,
+   "n_cuts": 0,
+   "sampling_overhead": 0.0,
+   "F_est": 0.8090041892895564,
+   "F_est_avg": 0.8449378065308164,
+   "F_sim": 0.8441868577809352,
+   "F_sim_stderr": 0.026859715986476247,
+   "trajectories": 160,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     23
+    ],
+    "assign": [
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "cuts": [],
+    "source": "static_kl"
+   }
+  },
+  {
+   "instance": "clustered_10",
+   "plan": "optimised (noise-aware)",
+   "cost_no_noise_term": 3.756520167087263,
+   "ebits": 1,
+   "makespan": 8.8,
+   "messages": 2,
+   "n_cuts": 1,
+   "sampling_overhead": 2.116520167087263,
+   "F_est": 0.8815178733655177,
+   "F_est_avg": 0.9042103842898693,
+   "F_sim": 0.9140796305008856,
+   "F_sim_stderr": 0.03431709831447811,
+   "trajectories": 159,
+   "valid": true,
+   "plan_dict": {
+    "bounds": [
+     0,
+     23
+    ],
+    "assign": [
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "cuts": [
+     81
+    ],
+    "source": "static_kl"
+   }
+  }
+ ]
+}
