@@ -201,31 +201,53 @@ def _sim(method="statevector", seed=None):
 
 
 # ------------------------------------------------------------------ model 1
+def _logical_variant_reference(circ, prog, combo):
+    """Ideal logical state when each cut CP is replaced by the non-measuring local term
+    (RZ(theta/2) x RZ(theta/2) followed by I x I or Z x Z)."""
+    from qiskit import QuantumCircuit as QC
+    cut_ops = {c[1]: cp_cut_terms(c[2])[j] for c, j in zip(prog.cut_list, combo)}
+    qc = QC(circ.n)
+    for o in circ.ops:
+        if o.idx in cut_ops:
+            _, la, lb = cut_ops[o.idx]
+            for q, lab in zip(o.qubits, (la, lb)):
+                qc.rz(o.theta / 2, q)
+                if lab == "Z":
+                    qc.z(q)
+        elif o.is_2q:
+            qc.cp(o.theta, *o.qubits)
+        else:
+            qc.append(o.gate, list(o.qubits))
+    return Statevector(qc)
+
+
 def verify_statevector(prog, sched, net, circ, branches=3, seed=7):
     """Run single-shot branches with random mid-circuit outcomes and check the final logical
-    state equals the ideal one (ancillas must all be back in |0>)."""
+    state equals the ideal one (ancillas must all be back in |0>).  For plans with cuts the
+    check runs on every combination of the non-measuring cut terms (I x I, Z x Z), whose
+    exact logical reference is known; measuring terms are checked statistically in run_shots."""
     if prog.cut_list:
-        return None
-    ref_sv, _ = reference(circ)
-    qc, lay = build_circuit(prog, sched, net, measure=False, save_statevector=True, compress=True)
-    nw = qc.num_qubits
-    pos = [qc.metadata["final_wire"][q] for q in range(circ.n)]
-    idx = np.zeros(2 ** circ.n, dtype=np.int64)
-    for x in range(2 ** circ.n):
-        v = 0
-        for q in range(circ.n):
-            if (x >> q) & 1:
-                v |= 1 << pos[q]
-        idx[x] = v
+        combos = list(itertools.product(*[(0, 1)] * len(prog.cut_list)))
+    else:
+        combos = [None]
     sim = _sim(seed=seed)
-    fids, norms = [], []
-    for b in range(branches):
-        res = sim.run(qc, shots=1, seed_simulator=seed + b).result()
-        sv = np.asarray(res.get_statevector())
-        amp = sv[idx]
-        norms.append(float(np.vdot(amp, amp).real))
-        fids.append(float(abs(np.vdot(ref_sv.data, amp)) ** 2))
-    return {"fidelities": fids, "min_fidelity": min(fids), "ancilla_norm": min(norms), "wires": nw}
+    fids, norms, nw = [], [], 0
+    for combo in combos:
+        ref = reference(circ)[0] if combo is None else _logical_variant_reference(circ, prog, combo)
+        qc, lay = build_circuit(prog, sched, net, variant=combo, measure=False, save_statevector=True, compress=True)
+        nw = qc.num_qubits
+        pos = [qc.metadata["final_wire"][q] for q in range(circ.n)]
+        x = np.arange(2 ** circ.n)
+        idx = np.zeros_like(x)
+        for q in range(circ.n):
+            idx |= ((x >> q) & 1) << pos[q]
+        for b in range(branches):
+            res = sim.run(qc, shots=1, seed_simulator=seed + b).result()
+            amp = np.asarray(res.get_statevector())[idx]
+            norms.append(float(np.vdot(amp, amp).real))
+            fids.append(float(abs(np.vdot(ref.data, amp)) ** 2))
+    return {"fidelities": fids, "min_fidelity": min(fids), "ancilla_norm": min(norms), "wires": nw,
+            "variants_checked": len(combos)}
 
 
 def run_shots(prog, sched, net, circ, shots=4000, seed=11, method="automatic"):
@@ -251,7 +273,7 @@ def run_shots(prog, sched, net, circ, shots=4000, seed=11, method="automatic"):
     samples = []   # (coef_sign, gam, outcome-vector, sign-vector) for bootstrap
     used = 0
     for coef, combo in vs:
-        nv = max(int(round(total * abs(coef) / gam)), 50)
+        nv = max(int(round(total * abs(coef) / gam)), 20)
         qc, _ = build_circuit(prog, sched, net, variant=combo, compress=True)
         counts = sim.run(qc, shots=nv).result().get_counts()
         used += nv

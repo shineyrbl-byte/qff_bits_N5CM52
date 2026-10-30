@@ -34,16 +34,17 @@ def verify(circ, net, res, shots):
     _, ref_p = reference(circ)
     out = {}
     t0 = time.time()
-    if not prog.cut_list:
-        out["statevector"] = verify_statevector(prog, sched, net, circ, branches=3)
+    out["statevector"] = verify_statevector(prog, sched, net, circ, branches=3)
+    w = out["statevector"]["wires"]
+    shots = shots if w <= 14 else (1000 if w <= 18 else 300)   # dynamic circuits simulate shot-by-shot
     r = run_shots(prog, sched, net, circ, shots=shots)
     out["shots"] = {k: v for k, v in r.items() if k != "probs"}
     fm, fs = shot_floor(ref_p, shots)
     out["shots"]["tvd_floor_mean"], out["shots"]["tvd_floor_std"] = fm, fs
     tol = net.tolerance
-    ok = True
-    if "statevector" in out:
-        ok &= out["statevector"]["min_fidelity"] >= tol["fidelity"] and out["statevector"]["ancilla_norm"] > 1 - 1e-6
+    sv = out["statevector"]
+    ok = sv["min_fidelity"] >= tol["fidelity"] and sv["ancilla_norm"] > 1 - 1e-6
+    if not prog.cut_list:
         ok &= r["tvd"] <= fm + 4 * fs + 1e-3
     else:
         # cut reconstruction: parity within 3 sigma (bootstrap) and TVD within tolerance

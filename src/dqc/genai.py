@@ -53,12 +53,25 @@ def _call_llm(prompt: str) -> tuple[str, dict]:
         text = "".join(b.text for b in msg.content if b.type == "text")
         used = model
     else:
-        r = subprocess.run(["claude", "-p", "--model", MODEL, "--output-format", "json",
-                            "--append-system-prompt", SYSTEM],
-                           input=prompt, capture_output=True, text=True, timeout=900, cwd="/tmp")
-        if r.returncode != 0:
-            raise RuntimeError(f"claude CLI failed: {r.stderr[:500]}")
-        out = json.loads(r.stdout)
+        import fcntl
+        with open(os.path.join(CACHE, ".lock"), "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)          # one CLI call at a time across workers
+            t0 = time.time()
+            err = ""
+            for attempt in range(4):
+                r = subprocess.run(["claude", "-p", "--model", MODEL, "--output-format", "json",
+                                    "--append-system-prompt", SYSTEM],
+                                   input=prompt, capture_output=True, text=True, timeout=900, cwd="/tmp")
+                try:
+                    out = json.loads(r.stdout)
+                except json.JSONDecodeError:
+                    out = {}
+                if r.returncode == 0 and not out.get("is_error") and out.get("result"):
+                    break
+                err = (r.stderr or "")[:300] + " | " + (r.stdout or "")[:300]
+                time.sleep(20 * (attempt + 1))
+            else:
+                raise RuntimeError(f"claude CLI failed after retries: {err}")
         text = out.get("result", "")
         used = next(iter(out.get("modelUsage", {}) or {MODEL: 0}))
     lat = time.time() - t0
