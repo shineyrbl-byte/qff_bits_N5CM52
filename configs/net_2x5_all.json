@@ -1,0 +1,40 @@
+{
+  "name": "net_2x5_all",
+  "qpus": [
+    {
+      "name": "Q0",
+      "data_capacity": 5,
+      "comm_capacity": 2
+    },
+    {
+      "name": "Q1",
+      "data_capacity": 5,
+      "comm_capacity": 2
+    }
+  ],
+  "links": [
+    {
+      "a": 0,
+      "b": 1,
+      "ebit_rate": 0.25
+    }
+  ],
+  "durations": {
+    "single_qubit": 0.05,
+    "two_qubit": 0.3,
+    "measure": 1.0,
+    "reset": 0.5,
+    "classical_latency": 1.0
+  },
+  "weights": {
+    "ebit": 1.0,
+    "sampling": 1.0,
+    "makespan": 0.05,
+    "messages": 0.1
+  },
+  "tolerance": {
+    "fidelity": 0.999,
+    "tvd": 0.05
+  },
+  "max_cuts": 2
+}

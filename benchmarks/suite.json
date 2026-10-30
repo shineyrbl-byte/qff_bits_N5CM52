@@ -1,0 +1,38 @@
+[
+  {
+    "circuit": "benchmarks/circuits/qft_8.qasm",
+    "network": "configs/net_2x5_all.json"
+  },
+  {
+    "circuit": "benchmarks/circuits/qft_12.qasm",
+    "network": "configs/net_3x5_all.json"
+  },
+  {
+    "circuit": "benchmarks/circuits/qv_8.qasm",
+    "network": "configs/net_2x5_all.json"
+  },
+  {
+    "circuit": "benchmarks/circuits/qv_10.qasm",
+    "network": "configs/net_3x4_all.json"
+  },
+  {
+    "circuit": "benchmarks/circuits/qaoa_10.qasm",
+    "network": "configs/net_3x4_all.json"
+  },
+  {
+    "circuit": "benchmarks/circuits/qaoa_12.qasm",
+    "network": "configs/net_4x4_line.json"
+  },
+  {
+    "circuit": "benchmarks/circuits/rcp_10.qasm",
+    "network": "configs/net_3x4_all.json"
+  },
+  {
+    "circuit": "benchmarks/circuits/rcp_14.qasm",
+    "network": "configs/net_4x4_ring.json"
+  },
+  {
+    "circuit": "benchmarks/circuits/clustered_10.qasm",
+    "network": "configs/net_2x5_all.json"
+  }
+]

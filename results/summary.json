@@ -1,0 +1,130 @@
+{
+ "qft_8": {
+  "network": "net_2x5_all",
+  "n_qubits": 8,
+  "two_qubit_gates": 28,
+  "stages": {
+   "baseline": {
+    "cost": 21.382499999999997,
+    "ebits": 15,
+    "ebits_per_2q_gate": 0.5357142857142857,
+    "messages": 30,
+    "makespan": 67.64999999999995,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 15,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 3
+    },
+    "feasible": true
+   },
+   "static+packing": {
+    "cost": 12.9375,
+    "ebits": 9,
+    "ebits_per_2q_gate": 0.32142857142857145,
+    "messages": 18,
+    "makespan": 42.749999999999986,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 9,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 3
+    },
+    "feasible": true
+   },
+   "time-sliced+packing": {
+    "cost": 11.212499999999999,
+    "ebits": 8,
+    "ebits_per_2q_gate": 0.2857142857142857,
+    "messages": 12,
+    "makespan": 40.24999999999997,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 4,
+    "gate_teleports": 4,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 4
+    },
+    "feasible": true
+   },
+   "optimised": {
+    "cost": 5.975901243965277,
+    "ebits": 4,
+    "ebits_per_2q_gate": 0.14285714285714285,
+    "messages": 6,
+    "makespan": 23.400000000000006,
+    "sampling_overhead": 0.20590124396527765,
+    "n_cuts": 1,
+    "state_teleports": 2,
+    "gate_teleports": 2,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 4
+    },
+    "feasible": true
+   }
+  },
+  "verification": {
+   "baseline": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999987,
+      0.9999999999999984,
+      0.9999999999999982
+     ],
+     "min_fidelity": 0.9999999999999982,
+     "ancilla_norm": 1.0,
+     "wires": 12
+    },
+    "shots": {
+     "tvd": 0.0575925176186641,
+     "shots": 4000,
+     "variants": 1,
+     "parity": 0.1225,
+     "parity_ref": 0.13764337533351828,
+     "tvd_floor_mean": 0.06234973298460166,
+     "tvd_floor_std": 0.005899590689066267
+    },
+    "passed": true,
+    "verify_s": 3.578127145767212
+   },
+   "optimised": {
+    "shots": {
+     "tvd": 0.06047850171258706,
+     "shots": 4871,
+     "variants": 6,
+     "gamma": 1.0981353486548358,
+     "parity": 0.12297396308735337,
+     "parity_ref": 0.13764337533351828,
+     "parity_std": 0.01818255250627912,
+     "tvd_std": 0.005834435049332935,
+     "tvd_floor_mean": 0.06234973298460166,
+     "tvd_floor_std": 0.005899590689066267
+    },
+    "passed": true,
+    "verify_s": 1.809540033340454
+   }
+  }
+ }
+}

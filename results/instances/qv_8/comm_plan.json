@@ -1,0 +1,96 @@
+[
+ {
+  "type": "state_teleport",
+  "id": "T0",
+  "qubit": 0,
+  "from_qpu": 0,
+  "to_qpu": 1,
+  "path": [
+   0,
+   1
+  ],
+  "ebits": 1,
+  "messages": 1
+ },
+ {
+  "type": "state_teleport",
+  "id": "T1",
+  "qubit": 5,
+  "from_qpu": 1,
+  "to_qpu": 0,
+  "path": [
+   1,
+   0
+  ],
+  "ebits": 1,
+  "messages": 1
+ },
+ {
+  "type": "state_teleport",
+  "id": "T2",
+  "qubit": 6,
+  "from_qpu": 1,
+  "to_qpu": 0,
+  "path": [
+   1,
+   0
+  ],
+  "ebits": 1,
+  "messages": 1
+ },
+ {
+  "type": "state_teleport",
+  "id": "T3",
+  "qubit": 1,
+  "from_qpu": 0,
+  "to_qpu": 1,
+  "path": [
+   0,
+   1
+  ],
+  "ebits": 1,
+  "messages": 1
+ },
+ {
+  "type": "state_teleport",
+  "id": "T4",
+  "qubit": 0,
+  "from_qpu": 1,
+  "to_qpu": 0,
+  "path": [
+   1,
+   0
+  ],
+  "ebits": 1,
+  "messages": 1
+ },
+ {
+  "type": "state_teleport",
+  "id": "T5",
+  "qubit": 5,
+  "from_qpu": 0,
+  "to_qpu": 1,
+  "path": [
+   0,
+   1
+  ],
+  "ebits": 1,
+  "messages": 1
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G6",
+  "control": 0,
+  "from_qpu": 0,
+  "to_qpu": 1,
+  "path": [
+   0,
+   1
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   111
+  ]
+ }
+]

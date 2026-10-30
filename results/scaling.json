@@ -1,0 +1,392 @@
+[
+ {
+  "family": "qft",
+  "n": 8,
+  "qpus": 2,
+  "two_qubit_gates": 28,
+  "baseline": {
+   "cost": 21.382499999999997,
+   "ebits": 15,
+   "messages": 30,
+   "makespan": 67.64999999999995,
+   "ebits_per_2q_gate": 0.5357142857142857
+  },
+  "optimised": {
+   "cost": 5.975901243965277,
+   "ebits": 4,
+   "messages": 6,
+   "makespan": 23.400000000000006,
+   "ebits_per_2q_gate": 0.14285714285714285,
+   "sampling_overhead": 0.20590124396527765,
+   "n_cuts": 1,
+   "state_teleports": 2
+  },
+  "optimised_valid": true,
+  "opt_time_s": 0.6436479091644287,
+  "eval_ms_mean": 1.2847263655976622
+ },
+ {
+  "family": "qft",
+  "n": 12,
+  "qpus": 3,
+  "two_qubit_gates": 66,
+  "baseline": {
+   "cost": 61.8575,
+   "ebits": 45,
+   "messages": 90,
+   "makespan": 157.1500000000001,
+   "ebits_per_2q_gate": 0.6818181818181818
+  },
+  "optimised": {
+   "cost": 30.276621491476824,
+   "ebits": 22,
+   "messages": 35,
+   "makespan": 93.24999999999991,
+   "ebits_per_2q_gate": 0.3333333333333333,
+   "sampling_overhead": 0.11412149147683115,
+   "n_cuts": 2,
+   "state_teleports": 9
+  },
+  "optimised_valid": true,
+  "opt_time_s": 2.726350784301758,
+  "eval_ms_mean": 5.441817932738039
+ },
+ {
+  "family": "qft",
+  "n": 16,
+  "qpus": 4,
+  "two_qubit_gates": 120,
+  "baseline": {
+   "cost": 121.68000000000004,
+   "ebits": 90,
+   "messages": 180,
+   "makespan": 273.60000000000065,
+   "ebits_per_2q_gate": 0.75
+  },
+  "optimised": {
+   "cost": 85.5386500555735,
+   "ebits": 63,
+   "messages": 104,
+   "makespan": 242.6500000000005,
+   "ebits_per_2q_gate": 0.525,
+   "sampling_overhead": 0.006150055573474589,
+   "n_cuts": 2,
+   "state_teleports": 22
+  },
+  "optimised_valid": true,
+  "opt_time_s": 8.832484245300293,
+  "eval_ms_mean": 17.629709072455675
+ },
+ {
+  "family": "qft",
+  "n": 20,
+  "qpus": 4,
+  "two_qubit_gates": 190,
+  "baseline": {
+   "cost": 203.20250000000007,
+   "ebits": 150,
+   "messages": 300,
+   "makespan": 464.0500000000015,
+   "ebits_per_2q_gate": 0.7894736842105263
+  },
+  "optimised": {
+   "cost": 137.95653122202123,
+   "ebits": 103,
+   "messages": 185,
+   "makespan": 329.0000000000009,
+   "ebits_per_2q_gate": 0.5421052631578948,
+   "sampling_overhead": 0.0065312220211930505,
+   "n_cuts": 2,
+   "state_teleports": 21
+  },
+  "optimised_valid": true,
+  "opt_time_s": 15.14046573638916,
+  "eval_ms_mean": 30.22049049179473
+ },
+ {
+  "family": "qft",
+  "n": 24,
+  "qpus": 5,
+  "two_qubit_gates": 276,
+  "baseline": {
+   "cost": 301.86500000000007,
+   "ebits": 230,
+   "messages": 460,
+   "makespan": 517.3000000000011,
+   "ebits_per_2q_gate": 0.8333333333333334
+  },
+  "optimised": {
+   "cost": 236.80752996085857,
+   "ebits": 177,
+   "messages": 350,
+   "makespan": 496.1500000000015,
+   "ebits_per_2q_gate": 0.6413043478260869,
+   "sampling_overhead": 2.9960858482391828e-05,
+   "n_cuts": 2,
+   "state_teleports": 4
+  },
+  "optimised_valid": true,
+  "opt_time_s": 36.467041969299316,
+  "eval_ms_mean": 72.78850692474913
+ },
+ {
+  "family": "rcp",
+  "n": 8,
+  "qpus": 2,
+  "two_qubit_gates": 24,
+  "baseline": {
+   "cost": 11.4675,
+   "ebits": 8,
+   "messages": 16,
+   "makespan": 37.349999999999994,
+   "ebits_per_2q_gate": 0.3333333333333333
+  },
+  "optimised": {
+   "cost": 8.4475,
+   "ebits": 6,
+   "messages": 10,
+   "makespan": 28.950000000000003,
+   "ebits_per_2q_gate": 0.25,
+   "sampling_overhead": 0.0,
+   "n_cuts": 0,
+   "state_teleports": 2
+  },
+  "optimised_valid": true,
+  "opt_time_s": 1.1581737995147705,
+  "eval_ms_mean": 2.311724150728085
+ },
+ {
+  "family": "rcp",
+  "n": 12,
+  "qpus": 3,
+  "two_qubit_gates": 36,
+  "baseline": {
+   "cost": 22.009999999999998,
+   "ebits": 16,
+   "messages": 32,
+   "makespan": 56.199999999999974,
+   "ebits_per_2q_gate": 0.4444444444444444
+  },
+  "optimised": {
+   "cost": 19.50010222304194,
+   "ebits": 14,
+   "messages": 22,
+   "makespan": 47.34999999999997,
+   "ebits_per_2q_gate": 0.3888888888888889,
+   "sampling_overhead": 0.9326022230419404,
+   "n_cuts": 1,
+   "state_teleports": 6
+  },
+  "optimised_valid": true,
+  "opt_time_s": 2.1101651191711426,
+  "eval_ms_mean": 4.211906425491303
+ },
+ {
+  "family": "rcp",
+  "n": 16,
+  "qpus": 4,
+  "two_qubit_gates": 48,
+  "baseline": {
+   "cost": 29.637499999999996,
+   "ebits": 22,
+   "messages": 44,
+   "makespan": 64.74999999999996,
+   "ebits_per_2q_gate": 0.4583333333333333
+  },
+  "optimised": {
+   "cost": 28.942602223041938,
+   "ebits": 21,
+   "messages": 40,
+   "makespan": 60.199999999999974,
+   "ebits_per_2q_gate": 0.4375,
+   "sampling_overhead": 0.9326022230419404,
+   "n_cuts": 1,
+   "state_teleports": 2
+  },
+  "optimised_valid": true,
+  "opt_time_s": 2.5603132247924805,
+  "eval_ms_mean": 5.110405638308344
+ },
+ {
+  "family": "rcp",
+  "n": 20,
+  "qpus": 4,
+  "two_qubit_gates": 60,
+  "baseline": {
+   "cost": 40.8775,
+   "ebits": 30,
+   "messages": 60,
+   "makespan": 97.54999999999993,
+   "ebits_per_2q_gate": 0.5
+  },
+  "optimised": {
+   "cost": 36.437602223041935,
+   "ebits": 27,
+   "messages": 50,
+   "makespan": 70.09999999999997,
+   "ebits_per_2q_gate": 0.45,
+   "sampling_overhead": 0.9326022230419404,
+   "n_cuts": 1,
+   "state_teleports": 4
+  },
+  "optimised_valid": true,
+  "opt_time_s": 3.4249939918518066,
+  "eval_ms_mean": 6.836315352997618
+ },
+ {
+  "family": "rcp",
+  "n": 24,
+  "qpus": 5,
+  "two_qubit_gates": 72,
+  "baseline": {
+   "cost": 46.497499999999995,
+   "ebits": 35,
+   "messages": 70,
+   "makespan": 89.94999999999995,
+   "ebits_per_2q_gate": 0.4861111111111111
+  },
+  "optimised": {
+   "cost": 43.85260222304194,
+   "ebits": 33,
+   "messages": 61,
+   "makespan": 76.39999999999995,
+   "ebits_per_2q_gate": 0.4583333333333333,
+   "sampling_overhead": 0.9326022230419404,
+   "n_cuts": 1,
+   "state_teleports": 5
+  },
+  "optimised_valid": true,
+  "opt_time_s": 5.157118082046509,
+  "eval_ms_mean": 10.293648866360297
+ },
+ {
+  "family": "qaoa",
+  "n": 8,
+  "qpus": 2,
+  "two_qubit_gates": 24,
+  "baseline": {
+   "cost": 5.867500000000001,
+   "ebits": 4,
+   "messages": 8,
+   "makespan": 21.350000000000005,
+   "ebits_per_2q_gate": 0.16666666666666666
+  },
+  "optimised": {
+   "cost": 5.8500000000000005,
+   "ebits": 4,
+   "messages": 8,
+   "makespan": 21.000000000000004,
+   "ebits_per_2q_gate": 0.16666666666666666,
+   "sampling_overhead": 0.0,
+   "n_cuts": 0,
+   "state_teleports": 0
+  },
+  "optimised_valid": true,
+  "opt_time_s": 0.998837947845459,
+  "eval_ms_mean": 1.9936885186536109
+ },
+ {
+  "family": "qaoa",
+  "n": 12,
+  "qpus": 3,
+  "two_qubit_gates": 36,
+  "baseline": {
+   "cost": 16.619999999999997,
+   "ebits": 12,
+   "messages": 24,
+   "makespan": 44.39999999999998,
+   "ebits_per_2q_gate": 0.3333333333333333
+  },
+  "optimised": {
+   "cost": 13.495000000000001,
+   "ebits": 10,
+   "messages": 18,
+   "makespan": 33.900000000000006,
+   "ebits_per_2q_gate": 0.2777777777777778,
+   "sampling_overhead": 0.0,
+   "n_cuts": 0,
+   "state_teleports": 2
+  },
+  "optimised_valid": true,
+  "opt_time_s": 1.839035987854004,
+  "eval_ms_mean": 3.6707305146786506
+ },
+ {
+  "family": "qaoa",
+  "n": 16,
+  "qpus": 4,
+  "two_qubit_gates": 48,
+  "baseline": {
+   "cost": 26.83,
+   "ebits": 20,
+   "messages": 40,
+   "makespan": 56.59999999999997,
+   "ebits_per_2q_gate": 0.4166666666666667
+  },
+  "optimised": {
+   "cost": 24.015,
+   "ebits": 18,
+   "messages": 36,
+   "makespan": 48.299999999999976,
+   "ebits_per_2q_gate": 0.375,
+   "sampling_overhead": 0.0,
+   "n_cuts": 0,
+   "state_teleports": 0
+  },
+  "optimised_valid": true,
+  "opt_time_s": 2.751382827758789,
+  "eval_ms_mean": 5.491782091334908
+ },
+ {
+  "family": "qaoa",
+  "n": 20,
+  "qpus": 4,
+  "two_qubit_gates": 60,
+  "baseline": {
+   "cost": 27.069999999999997,
+   "ebits": 20,
+   "messages": 40,
+   "makespan": 61.399999999999956,
+   "ebits_per_2q_gate": 0.3333333333333333
+  },
+  "optimised": {
+   "cost": 24.155,
+   "ebits": 18,
+   "messages": 36,
+   "makespan": 51.09999999999997,
+   "ebits_per_2q_gate": 0.3,
+   "sampling_overhead": 0.0,
+   "n_cuts": 0,
+   "state_teleports": 0
+  },
+  "optimised_valid": true,
+  "opt_time_s": 2.9176650047302246,
+  "eval_ms_mean": 5.823682644172105
+ },
+ {
+  "family": "qaoa",
+  "n": 24,
+  "qpus": 5,
+  "two_qubit_gates": 72,
+  "baseline": {
+   "cost": 34.1375,
+   "ebits": 26,
+   "messages": 52,
+   "makespan": 58.74999999999996,
+   "ebits_per_2q_gate": 0.3611111111111111
+  },
+  "optimised": {
+   "cost": 34.0475,
+   "ebits": 26,
+   "messages": 52,
+   "makespan": 56.949999999999974,
+   "ebits_per_2q_gate": 0.3611111111111111,
+   "sampling_overhead": 0.0,
+   "n_cuts": 0,
+   "state_teleports": 0
+  },
+  "optimised_valid": true,
+  "opt_time_s": 4.219218015670776,
+  "eval_ms_mean": 8.421592845650252
+ }
+]
