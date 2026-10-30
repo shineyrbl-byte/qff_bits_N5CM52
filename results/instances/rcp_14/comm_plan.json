@@ -1,0 +1,343 @@
+[
+ {
+  "type": "gate_teleport",
+  "id": "G0",
+  "control": 5,
+  "from_qpu": 0,
+  "to_qpu": 3,
+  "path": [
+   0,
+   3
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   9
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G1",
+  "control": 8,
+  "from_qpu": 2,
+  "to_qpu": 1,
+  "path": [
+   2,
+   1
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   18
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G2",
+  "control": 3,
+  "from_qpu": 1,
+  "to_qpu": 0,
+  "path": [
+   1,
+   0
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   22
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G3",
+  "control": 13,
+  "from_qpu": 3,
+  "to_qpu": 2,
+  "path": [
+   3,
+   2
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   59
+  ]
+ },
+ {
+  "type": "state_teleport",
+  "id": "T4",
+  "qubit": 12,
+  "from_qpu": 1,
+  "to_qpu": 0,
+  "path": [
+   1,
+   0
+  ],
+  "ebits": 1,
+  "messages": 1
+ },
+ {
+  "type": "state_teleport",
+  "id": "T5",
+  "qubit": 4,
+  "from_qpu": 3,
+  "to_qpu": 2,
+  "path": [
+   3,
+   2
+  ],
+  "ebits": 1,
+  "messages": 1
+ },
+ {
+  "type": "state_teleport",
+  "id": "T6",
+  "qubit": 8,
+  "from_qpu": 2,
+  "to_qpu": 3,
+  "path": [
+   2,
+   3
+  ],
+  "ebits": 1,
+  "messages": 1
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G7",
+  "control": 2,
+  "from_qpu": 3,
+  "to_qpu": 0,
+  "path": [
+   3,
+   0
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   28
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G8",
+  "control": 0,
+  "from_qpu": 2,
+  "to_qpu": 0,
+  "path": [
+   2,
+   1,
+   0
+  ],
+  "ebits": 2,
+  "messages": 3,
+  "gates": [
+   63
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G9",
+  "control": 11,
+  "from_qpu": 2,
+  "to_qpu": 1,
+  "path": [
+   2,
+   1
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   76
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G10",
+  "control": 12,
+  "from_qpu": 0,
+  "to_qpu": 3,
+  "path": [
+   0,
+   3
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   88
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G11",
+  "control": 3,
+  "from_qpu": 1,
+  "to_qpu": 2,
+  "path": [
+   1,
+   2
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   53
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G12",
+  "control": 2,
+  "from_qpu": 3,
+  "to_qpu": 2,
+  "path": [
+   3,
+   2
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   79
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G13",
+  "control": 6,
+  "from_qpu": 1,
+  "to_qpu": 3,
+  "path": [
+   1,
+   0,
+   3
+  ],
+  "ebits": 2,
+  "messages": 3,
+  "gates": [
+   90
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G14",
+  "control": 10,
+  "from_qpu": 1,
+  "to_qpu": 0,
+  "path": [
+   1,
+   0
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   98
+  ]
+ },
+ {
+  "type": "state_teleport",
+  "id": "T15",
+  "qubit": 9,
+  "from_qpu": 0,
+  "to_qpu": 1,
+  "path": [
+   0,
+   1
+  ],
+  "ebits": 1,
+  "messages": 1
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G16",
+  "control": 4,
+  "from_qpu": 2,
+  "to_qpu": 1,
+  "path": [
+   2,
+   1
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   96
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G17",
+  "control": 5,
+  "from_qpu": 0,
+  "to_qpu": 1,
+  "path": [
+   0,
+   1
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   107
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G18",
+  "control": 1,
+  "from_qpu": 3,
+  "to_qpu": 2,
+  "path": [
+   3,
+   2
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   117
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G19",
+  "control": 0,
+  "from_qpu": 2,
+  "to_qpu": 3,
+  "path": [
+   2,
+   3
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   119
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G20",
+  "control": 12,
+  "from_qpu": 0,
+  "to_qpu": 3,
+  "path": [
+   0,
+   3
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   123
+  ]
+ },
+ {
+  "type": "cut",
+  "id": "C0",
+  "op": 125,
+  "theta": 0.39269908169872414,
+  "qubits": [
+   11,
+   13
+  ],
+  "qpus": [
+   2,
+   3
+  ],
+  "gamma": 1.3901806440322568
+ }
+]

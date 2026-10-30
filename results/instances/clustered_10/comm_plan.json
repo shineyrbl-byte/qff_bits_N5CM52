@@ -1,0 +1,34 @@
+[
+ {
+  "type": "gate_teleport",
+  "id": "G0",
+  "control": 1,
+  "from_qpu": 1,
+  "to_qpu": 0,
+  "path": [
+   1,
+   0
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   81
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G1",
+  "control": 4,
+  "from_qpu": 1,
+  "to_qpu": 0,
+  "path": [
+   1,
+   0
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   97
+  ]
+ }
+]

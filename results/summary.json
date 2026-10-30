@@ -141,5 +141,1236 @@
     "verify_s": 1.6465179920196533
    }
   }
+ },
+ "qft_12": {
+  "network": "net_3x5_all",
+  "n_qubits": 12,
+  "two_qubit_gates": 66,
+  "stages": {
+   "baseline": {
+    "cost": 61.8575,
+    "ebits": 45,
+    "ebits_per_2q_gate": 0.6818181818181818,
+    "messages": 90,
+    "makespan": 157.1500000000001,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 45,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 2,
+     "2": 5
+    },
+    "feasible": true
+   },
+   "static+packing": {
+    "cost": 55.455,
+    "ebits": 40,
+    "ebits_per_2q_gate": 0.6060606060606061,
+    "messages": 80,
+    "makespan": 149.1,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 40,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 2,
+     "2": 5
+    },
+    "feasible": true
+   },
+   "time-sliced+packing": {
+    "cost": 34.385,
+    "ebits": 25,
+    "ebits_per_2q_gate": 0.3787878787878788,
+    "messages": 41,
+    "makespan": 105.6999999999999,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 9,
+    "gate_teleports": 16,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 5,
+     "2": 5
+    },
+    "feasible": true
+   },
+   "optimised": {
+    "cost": 30.276621491476824,
+    "ebits": 22,
+    "ebits_per_2q_gate": 0.3333333333333333,
+    "messages": 35,
+    "makespan": 93.24999999999991,
+    "sampling_overhead": 0.11412149147683115,
+    "n_cuts": 2,
+    "state_teleports": 9,
+    "gate_teleports": 13,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 5,
+     "2": 5
+    },
+    "feasible": true
+   }
+  },
+  "verification": {
+   "baseline": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999967,
+      0.9999999999999964,
+      0.9999999999999967
+     ],
+     "min_fidelity": 0.9999999999999964,
+     "ancilla_norm": 0.9999999999999984,
+     "wires": 18,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.3755211110352805,
+     "shots": 1000,
+     "variants": 1,
+     "parity": 0.016000000000000007,
+     "parity_ref": 0.0006893548253830189,
+     "tvd_floor_mean": 0.3626218294870049,
+     "tvd_floor_std": 0.008270723836868717
+    },
+    "passed": true,
+    "verify_s": 209.47317600250244
+   },
+   "optimised": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999982,
+      0.9999999999999978,
+      0.9999999999999976,
+      0.9999999999999969,
+      0.9999999999999969,
+      0.9999999999999962,
+      0.9999999999999953,
+      0.9999999999999953,
+      0.9999999999999956,
+      0.9999999999999967,
+      0.9999999999999964,
+      0.9999999999999967
+     ],
+     "min_fidelity": 0.9999999999999953,
+     "ancilla_norm": 0.999999999999998,
+     "wires": 18,
+     "variants_checked": 4
+    },
+    "shots": {
+     "tvd": 0.3562720906526099,
+     "shots": 1755,
+     "variants": 36,
+     "gamma": 1.05551953628383,
+     "parity": -0.020330269593680346,
+     "parity_ref": 0.0006893548253830189,
+     "parity_std": 0.03366602616909463,
+     "tvd_std": 0.008147944543501876,
+     "tvd_floor_mean": 0.3626218294870049,
+     "tvd_floor_std": 0.008270723836868717
+    },
+    "passed": true,
+    "verify_s": 214.67551708221436
+   }
+  }
+ },
+ "qv_8": {
+  "network": "net_2x5_all",
+  "n_qubits": 8,
+  "two_qubit_gates": 48,
+  "stages": {
+   "baseline": {
+    "cost": 25.669999999999995,
+    "ebits": 18,
+    "ebits_per_2q_gate": 0.375,
+    "messages": 36,
+    "makespan": 81.39999999999989,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 18,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 4,
+     "1": 4
+    },
+    "feasible": true
+   },
+   "static+packing": {
+    "cost": 25.669999999999995,
+    "ebits": 18,
+    "ebits_per_2q_gate": 0.375,
+    "messages": 36,
+    "makespan": 81.39999999999989,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 18,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 4,
+     "1": 4
+    },
+    "feasible": true
+   },
+   "time-sliced+packing": {
+    "cost": 9.5275,
+    "ebits": 7,
+    "ebits_per_2q_gate": 0.14583333333333334,
+    "messages": 8,
+    "makespan": 34.55,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 6,
+    "gate_teleports": 1,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 5
+    },
+    "feasible": true
+   },
+   "optimised": {
+    "cost": 9.5275,
+    "ebits": 7,
+    "ebits_per_2q_gate": 0.14583333333333334,
+    "messages": 8,
+    "makespan": 34.55,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 6,
+    "gate_teleports": 1,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 5
+    },
+    "feasible": true
+   }
+  },
+  "verification": {
+   "baseline": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999987,
+      0.9999999999999987,
+      0.9999999999999989
+     ],
+     "min_fidelity": 0.9999999999999987,
+     "ancilla_norm": 0.9999999999999998,
+     "wires": 12,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.08855274540865785,
+     "shots": 4000,
+     "variants": 1,
+     "parity": 0.064,
+     "parity_ref": 0.061089322432199465,
+     "tvd_floor_mean": 0.08869275091707529,
+     "tvd_floor_std": 0.004493381485508663
+    },
+    "passed": true,
+    "verify_s": 5.7489471435546875
+   },
+   "optimised": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999996,
+      0.9999999999999996,
+      0.9999999999999991
+     ],
+     "min_fidelity": 0.9999999999999991,
+     "ancilla_norm": 1.0000000000000007,
+     "wires": 12,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.08465085585208987,
+     "shots": 4000,
+     "variants": 1,
+     "parity": 0.065,
+     "parity_ref": 0.061089322432199465,
+     "tvd_floor_mean": 0.08869275091707529,
+     "tvd_floor_std": 0.004493381485508663
+    },
+    "passed": true,
+    "verify_s": 3.454326868057251
+   }
+  }
+ },
+ "qv_10": {
+  "network": "net_3x4_all",
+  "n_qubits": 10,
+  "two_qubit_gates": 75,
+  "stages": {
+   "baseline": {
+    "cost": 45.205,
+    "ebits": 33,
+    "ebits_per_2q_gate": 0.44,
+    "messages": 66,
+    "makespan": 112.09999999999991,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 33,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 3,
+     "1": 3,
+     "2": 4
+    },
+    "feasible": true
+   },
+   "static+packing": {
+    "cost": 45.205,
+    "ebits": 33,
+    "ebits_per_2q_gate": 0.44,
+    "messages": 66,
+    "makespan": 112.09999999999991,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 33,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 3,
+     "1": 3,
+     "2": 4
+    },
+    "feasible": true
+   },
+   "time-sliced+packing": {
+    "cost": 24.877499999999998,
+    "ebits": 19,
+    "ebits_per_2q_gate": 0.25333333333333335,
+    "messages": 30,
+    "makespan": 57.54999999999994,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 8,
+    "gate_teleports": 11,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 4,
+     "1": 4,
+     "2": 4
+    },
+    "feasible": true
+   },
+   "optimised": {
+    "cost": 23.518418763738975,
+    "ebits": 17,
+    "ebits_per_2q_gate": 0.22666666666666666,
+    "messages": 26,
+    "makespan": 54.19999999999993,
+    "sampling_overhead": 1.2084187637389765,
+    "n_cuts": 2,
+    "state_teleports": 8,
+    "gate_teleports": 9,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 4,
+     "1": 4,
+     "2": 4
+    },
+    "feasible": true
+   }
+  },
+  "verification": {
+   "baseline": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999984,
+      0.9999999999999984,
+      0.9999999999999982
+     ],
+     "min_fidelity": 0.9999999999999982,
+     "ancilla_norm": 1.0000000000000002,
+     "wires": 16,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.3481957279530936,
+     "shots": 1000,
+     "variants": 1,
+     "parity": -0.027999999999999997,
+     "parity_ref": -0.0271593704870422,
+     "tvd_floor_mean": 0.34615251587841245,
+     "tvd_floor_std": 0.0075012080306568075
+    },
+    "passed": true,
+    "verify_s": 37.98580193519592
+   },
+   "optimised": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999978,
+      0.9999999999999978,
+      0.9999999999999976,
+      0.999999999999998,
+      0.9999999999999987,
+      0.999999999999998,
+      0.9999999999999991,
+      0.9999999999999987,
+      0.9999999999999987,
+      0.9999999999999982,
+      0.9999999999999987,
+      0.9999999999999982
+     ],
+     "min_fidelity": 0.9999999999999976,
+     "ancilla_norm": 0.9999999999999998,
+     "wires": 16,
+     "variants_checked": 4
+    },
+    "shots": {
+     "tvd": 0.3350240061811225,
+     "shots": 2678,
+     "variants": 36,
+     "gamma": 1.4860749522614842,
+     "parity": -0.00552688404057643,
+     "parity_ref": -0.0271593704870422,
+     "parity_std": 0.03074546186236639,
+     "tvd_std": 0.009583951924826589,
+     "tvd_floor_mean": 0.34615251587841245,
+     "tvd_floor_std": 0.0075012080306568075
+    },
+    "passed": true,
+    "verify_s": 59.432945251464844
+   }
+  }
+ },
+ "qaoa_10": {
+  "network": "net_3x4_all",
+  "n_qubits": 10,
+  "two_qubit_gates": 30,
+  "stages": {
+   "baseline": {
+    "cost": 16.497500000000002,
+    "ebits": 12,
+    "ebits_per_2q_gate": 0.4,
+    "messages": 24,
+    "makespan": 41.94999999999999,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 12,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 4,
+     "1": 4,
+     "2": 2
+    },
+    "feasible": true
+   },
+   "static+packing": {
+    "cost": 16.497500000000002,
+    "ebits": 12,
+    "ebits_per_2q_gate": 0.4,
+    "messages": 24,
+    "makespan": 41.94999999999999,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 12,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 4,
+     "1": 4,
+     "2": 2
+    },
+    "feasible": true
+   },
+   "time-sliced+packing": {
+    "cost": 16.497500000000002,
+    "ebits": 12,
+    "ebits_per_2q_gate": 0.4,
+    "messages": 24,
+    "makespan": 41.94999999999999,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 12,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 4,
+     "1": 4,
+     "2": 2
+    },
+    "feasible": true
+   },
+   "optimised": {
+    "cost": 14.145,
+    "ebits": 10,
+    "ebits_per_2q_gate": 0.3333333333333333,
+    "messages": 20,
+    "makespan": 42.899999999999984,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 10,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 4,
+     "1": 2,
+     "2": 4
+    },
+    "feasible": true
+   }
+  },
+  "verification": {
+   "baseline": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999944,
+      0.9999999999999949,
+      0.9999999999999942
+     ],
+     "min_fidelity": 0.9999999999999942,
+     "ancilla_norm": 0.9999999999999996,
+     "wires": 16,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.33591007782578153,
+     "shots": 1000,
+     "variants": 1,
+     "parity": 0.09000000000000001,
+     "parity_ref": 0.07779189568114599,
+     "tvd_floor_mean": 0.34319864959449775,
+     "tvd_floor_std": 0.007113381013002795
+    },
+    "passed": true,
+    "verify_s": 15.054229974746704
+   },
+   "optimised": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999933,
+      0.9999999999999936,
+      0.9999999999999933
+     ],
+     "min_fidelity": 0.9999999999999933,
+     "ancilla_norm": 0.9999999999999984,
+     "wires": 16,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.3310227397960446,
+     "shots": 1000,
+     "variants": 1,
+     "parity": 0.11,
+     "parity_ref": 0.07779189568114599,
+     "tvd_floor_mean": 0.34319864959449775,
+     "tvd_floor_std": 0.007113381013002795
+    },
+    "passed": true,
+    "verify_s": 13.062198162078857
+   }
+  }
+ },
+ "qaoa_12": {
+  "network": "net_4x4_line",
+  "n_qubits": 12,
+  "two_qubit_gates": 36,
+  "stages": {
+   "baseline": {
+    "cost": 21.952499999999997,
+    "ebits": 16,
+    "ebits_per_2q_gate": 0.4444444444444444,
+    "messages": 30,
+    "makespan": 59.04999999999996,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 14,
+    "peak_comm": {
+     "0": 0,
+     "1": 2,
+     "2": 2,
+     "3": 2
+    },
+    "peak_data": {
+     "0": 0,
+     "1": 4,
+     "2": 4,
+     "3": 4
+    },
+    "feasible": true
+   },
+   "static+packing": {
+    "cost": 21.729999999999997,
+    "ebits": 16,
+    "ebits_per_2q_gate": 0.4444444444444444,
+    "messages": 30,
+    "makespan": 54.59999999999997,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 14,
+    "peak_comm": {
+     "0": 0,
+     "1": 2,
+     "2": 2,
+     "3": 2
+    },
+    "peak_data": {
+     "0": 0,
+     "1": 4,
+     "2": 4,
+     "3": 4
+    },
+    "feasible": true
+   },
+   "time-sliced+packing": {
+    "cost": 21.729999999999997,
+    "ebits": 16,
+    "ebits_per_2q_gate": 0.4444444444444444,
+    "messages": 30,
+    "makespan": 54.59999999999997,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 14,
+    "peak_comm": {
+     "0": 0,
+     "1": 2,
+     "2": 2,
+     "3": 2
+    },
+    "peak_data": {
+     "0": 0,
+     "1": 4,
+     "2": 4,
+     "3": 4
+    },
+    "feasible": true
+   },
+   "optimised": {
+    "cost": 20.8475,
+    "ebits": 15,
+    "ebits_per_2q_gate": 0.4166666666666667,
+    "messages": 28,
+    "makespan": 60.949999999999974,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 13,
+    "peak_comm": {
+     "0": 0,
+     "1": 2,
+     "2": 2,
+     "3": 2
+    },
+    "peak_data": {
+     "0": 0,
+     "1": 4,
+     "2": 4,
+     "3": 4
+    },
+    "feasible": true
+   }
+  },
+  "verification": {
+   "baseline": {
+    "statevector": {
+     "fidelities": [
+      1.0000000000000018,
+      1.0000000000000013,
+      1.0000000000000018
+     ],
+     "min_fidelity": 1.0000000000000013,
+     "ancilla_norm": 1.000000000000001,
+     "wires": 18,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.6502046044166783,
+     "shots": 1000,
+     "variants": 1,
+     "parity": 0.016,
+     "parity_ref": -0.009674107120975821,
+     "tvd_floor_mean": 0.6448661543596165,
+     "tvd_floor_std": 0.0059526302173629145
+    },
+    "passed": true,
+    "verify_s": 85.69061303138733
+   },
+   "optimised": {
+    "statevector": {
+     "fidelities": [
+      1.0000000000000013,
+      1.0000000000000022,
+      1.0000000000000022
+     ],
+     "min_fidelity": 1.0000000000000013,
+     "ancilla_norm": 1.0000000000000009,
+     "wires": 18,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.655912152908978,
+     "shots": 1000,
+     "variants": 1,
+     "parity": -0.024,
+     "parity_ref": -0.009674107120975821,
+     "tvd_floor_mean": 0.6448661543596165,
+     "tvd_floor_std": 0.0059526302173629145
+    },
+    "passed": true,
+    "verify_s": 78.58241415023804
+   }
+  }
+ },
+ "rcp_10": {
+  "network": "net_3x4_all",
+  "n_qubits": 10,
+  "two_qubit_gates": 30,
+  "stages": {
+   "baseline": {
+    "cost": 19.337500000000002,
+    "ebits": 14,
+    "ebits_per_2q_gate": 0.4666666666666667,
+    "messages": 28,
+    "makespan": 50.749999999999986,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 14,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 3,
+     "1": 3,
+     "2": 4
+    },
+    "feasible": true
+   },
+   "static+packing": {
+    "cost": 19.337500000000002,
+    "ebits": 14,
+    "ebits_per_2q_gate": 0.4666666666666667,
+    "messages": 28,
+    "makespan": 50.749999999999986,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 14,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 3,
+     "1": 3,
+     "2": 4
+    },
+    "feasible": true
+   },
+   "time-sliced+packing": {
+    "cost": 19.325,
+    "ebits": 14,
+    "ebits_per_2q_gate": 0.4666666666666667,
+    "messages": 26,
+    "makespan": 54.49999999999998,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 2,
+    "gate_teleports": 12,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 2,
+     "1": 4,
+     "2": 4
+    },
+    "feasible": true
+   },
+   "optimised": {
+    "cost": 16.71010222304194,
+    "ebits": 12,
+    "ebits_per_2q_gate": 0.4,
+    "messages": 20,
+    "makespan": 35.54999999999999,
+    "sampling_overhead": 0.9326022230419404,
+    "n_cuts": 1,
+    "state_teleports": 4,
+    "gate_teleports": 8,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "peak_data": {
+     "0": 4,
+     "1": 4,
+     "2": 4
+    },
+    "feasible": true
+   }
+  },
+  "verification": {
+   "baseline": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999949,
+      0.9999999999999947,
+      0.9999999999999949
+     ],
+     "min_fidelity": 0.9999999999999947,
+     "ancilla_norm": 1.0000000000000004,
+     "wires": 16,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.32392671735273765,
+     "shots": 1000,
+     "variants": 1,
+     "parity": -0.052000000000000005,
+     "parity_ref": -0.011570422971098927,
+     "tvd_floor_mean": 0.3221984049031086,
+     "tvd_floor_std": 0.005924382646608173
+    },
+    "passed": true,
+    "verify_s": 16.75629210472107
+   },
+   "optimised": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999947,
+      0.9999999999999951,
+      0.9999999999999951,
+      0.9999999999999951,
+      0.9999999999999949,
+      0.9999999999999956
+     ],
+     "min_fidelity": 0.9999999999999947,
+     "ancilla_norm": 1.0,
+     "wires": 16,
+     "variants_checked": 2
+    },
+    "shots": {
+     "tvd": 0.32053710779297273,
+     "shots": 1940,
+     "variants": 6,
+     "gamma": 1.3901806440322568,
+     "parity": -0.046521539113921914,
+     "parity_ref": -0.011570422971098927,
+     "parity_std": 0.030346898372894518,
+     "tvd_std": 0.00934921709805913,
+     "tvd_floor_mean": 0.3221984049031086,
+     "tvd_floor_std": 0.005924382646608173
+    },
+    "passed": true,
+    "verify_s": 29.711937189102173
+   }
+  }
+ },
+ "rcp_14": {
+  "network": "net_4x4_ring",
+  "n_qubits": 14,
+  "two_qubit_gates": 42,
+  "stages": {
+   "baseline": {
+    "cost": 32.0125,
+    "ebits": 24,
+    "ebits_per_2q_gate": 0.5714285714285714,
+    "messages": 45,
+    "makespan": 70.24999999999997,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 21,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2
+    },
+    "peak_data": {
+     "0": 4,
+     "1": 4,
+     "2": 3,
+     "3": 3
+    },
+    "feasible": true
+   },
+   "static+packing": {
+    "cost": 32.0125,
+    "ebits": 24,
+    "ebits_per_2q_gate": 0.5714285714285714,
+    "messages": 45,
+    "makespan": 70.24999999999997,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 21,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2
+    },
+    "peak_data": {
+     "0": 4,
+     "1": 4,
+     "2": 3,
+     "3": 3
+    },
+    "feasible": true
+   },
+   "time-sliced+packing": {
+    "cost": 31.415,
+    "ebits": 24,
+    "ebits_per_2q_gate": 0.5714285714285714,
+    "messages": 41,
+    "makespan": 66.29999999999997,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 6,
+    "gate_teleports": 17,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2
+    },
+    "peak_data": {
+     "0": 3,
+     "1": 4,
+     "2": 4,
+     "3": 4
+    },
+    "feasible": true
+   },
+   "optimised": {
+    "cost": 30.720102223041938,
+    "ebits": 23,
+    "ebits_per_2q_gate": 0.5476190476190477,
+    "messages": 40,
+    "makespan": 55.74999999999997,
+    "sampling_overhead": 0.9326022230419404,
+    "n_cuts": 1,
+    "state_teleports": 4,
+    "gate_teleports": 17,
+    "peak_comm": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2
+    },
+    "peak_data": {
+     "0": 3,
+     "1": 4,
+     "2": 4,
+     "3": 4
+    },
+    "feasible": true
+   }
+  },
+  "verification": {
+   "baseline": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999933,
+      0.9999999999999933,
+      0.9999999999999938
+     ],
+     "min_fidelity": 0.9999999999999933,
+     "ancilla_norm": 1.0000000000000027,
+     "wires": 22,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.8151261976020534,
+     "shots": 300,
+     "variants": 1,
+     "parity": -0.01999999999999999,
+     "parity_ref": 0.0012817771832778963,
+     "tvd_floor_mean": 0.8142916673845317,
+     "tvd_floor_std": 0.00805587489605209
+    },
+    "passed": true,
+    "verify_s": 617.9419529438019
+   },
+   "optimised": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999907,
+      0.9999999999999909,
+      0.9999999999999907,
+      0.9999999999999902,
+      0.9999999999999907,
+      0.9999999999999902
+     ],
+     "min_fidelity": 0.9999999999999902,
+     "ancilla_norm": 0.9999999999999982,
+     "wires": 22,
+     "variants_checked": 2
+    },
+    "shots": {
+     "tvd": 0.7650245265316407,
+     "shots": 596,
+     "variants": 6,
+     "gamma": 1.3901806440322568,
+     "parity": -0.07115523296688109,
+     "parity_ref": 0.0012817771832778963,
+     "parity_std": 0.05317628053255165,
+     "tvd_std": 0.012591339021964318,
+     "tvd_floor_mean": 0.8142916673845317,
+     "tvd_floor_std": 0.00805587489605209
+    },
+    "passed": true,
+    "verify_s": 1175.7463030815125
+   }
+  }
+ },
+ "clustered_10": {
+  "network": "net_2x5_all",
+  "n_qubits": 10,
+  "two_qubit_gates": 26,
+  "stages": {
+   "baseline": {
+    "cost": 3.04,
+    "ebits": 2,
+    "ebits_per_2q_gate": 0.07692307692307693,
+    "messages": 4,
+    "makespan": 12.800000000000004,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 2,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 5
+    },
+    "feasible": true
+   },
+   "static+packing": {
+    "cost": 3.04,
+    "ebits": 2,
+    "ebits_per_2q_gate": 0.07692307692307693,
+    "messages": 4,
+    "makespan": 12.800000000000004,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 2,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 5
+    },
+    "feasible": true
+   },
+   "time-sliced+packing": {
+    "cost": 3.04,
+    "ebits": 2,
+    "ebits_per_2q_gate": 0.07692307692307693,
+    "messages": 4,
+    "makespan": 12.800000000000004,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 2,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 5
+    },
+    "feasible": true
+   },
+   "optimised": {
+    "cost": 3.04,
+    "ebits": 2,
+    "ebits_per_2q_gate": 0.07692307692307693,
+    "messages": 4,
+    "makespan": 12.800000000000004,
+    "sampling_overhead": 0.0,
+    "n_cuts": 0,
+    "state_teleports": 0,
+    "gate_teleports": 2,
+    "peak_comm": {
+     "0": 2,
+     "1": 2
+    },
+    "peak_data": {
+     "0": 5,
+     "1": 5
+    },
+    "feasible": true
+   }
+  },
+  "verification": {
+   "baseline": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999918,
+      0.9999999999999918,
+      0.9999999999999918
+     ],
+     "min_fidelity": 0.9999999999999918,
+     "ancilla_norm": 1.0,
+     "wires": 14,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.14823802476859121,
+     "shots": 4000,
+     "variants": 1,
+     "parity": 0.015000000000000008,
+     "parity_ref": 0.01946320915036331,
+     "tvd_floor_mean": 0.15016238593788517,
+     "tvd_floor_std": 0.002890098778076526
+    },
+    "passed": true,
+    "verify_s": 7.470031976699829
+   },
+   "optimised": {
+    "statevector": {
+     "fidelities": [
+      0.9999999999999918,
+      0.9999999999999918,
+      0.9999999999999918
+     ],
+     "min_fidelity": 0.9999999999999918,
+     "ancilla_norm": 1.0,
+     "wires": 14,
+     "variants_checked": 1
+    },
+    "shots": {
+     "tvd": 0.14823802476859121,
+     "shots": 4000,
+     "variants": 1,
+     "parity": 0.015000000000000008,
+     "parity_ref": 0.01946320915036331,
+     "tvd_floor_mean": 0.15016238593788517,
+     "tvd_floor_std": 0.002890098778076526
+    },
+    "passed": true,
+    "verify_s": 7.723416805267334
+   }
+  }
+ },
+ "_fragment_model": {
+  "tvd": 0.01931313162387046,
+  "fragment_variants": 50,
+  "total_shots": 1000000,
+  "joint_variants": 36,
+  "parity": 0.021183219234988476,
+  "parity_ref": 0.01946320915036331,
+  "cost": {
+   "feasible": true,
+   "cost": 8.920197951861622,
+   "ebits": 0,
+   "sampling_overhead": 8.712697951861623,
+   "makespan": 4.1499999999999995,
+   "messages": 0,
+   "n_cuts": 2,
+   "state_teleports": 0,
+   "gate_teleports": 0,
+   "ebits_per_2q_gate": 0.0,
+   "peak_comm": {
+    "0": 0,
+    "1": 0
+   },
+   "peak_data": {
+    "0": 5,
+    "1": 5
+   },
+   "eval_ms": 0.9935419948305935,
+   "violations": []
+  },
+  "cut_ops": [
+   81,
+   97
+  ],
+  "tvd_floor_mean": 0.009256950703256803
  }
 }

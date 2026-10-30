@@ -1,0 +1,217 @@
+[
+ {
+  "type": "gate_teleport",
+  "id": "G0",
+  "control": 2,
+  "from_qpu": 2,
+  "to_qpu": 3,
+  "path": [
+   2,
+   3
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   6,
+   19
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G1",
+  "control": 0,
+  "from_qpu": 3,
+  "to_qpu": 2,
+  "path": [
+   3,
+   2
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   15
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G2",
+  "control": 1,
+  "from_qpu": 3,
+  "to_qpu": 1,
+  "path": [
+   3,
+   2,
+   1
+  ],
+  "ebits": 2,
+  "messages": 3,
+  "gates": [
+   71
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G3",
+  "control": 3,
+  "from_qpu": 2,
+  "to_qpu": 1,
+  "path": [
+   2,
+   1
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   38
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G4",
+  "control": 9,
+  "from_qpu": 2,
+  "to_qpu": 3,
+  "path": [
+   2,
+   3
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   51,
+   86
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G5",
+  "control": 7,
+  "from_qpu": 1,
+  "to_qpu": 2,
+  "path": [
+   1,
+   2
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   44
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G6",
+  "control": 0,
+  "from_qpu": 3,
+  "to_qpu": 2,
+  "path": [
+   3,
+   2
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   56
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G7",
+  "control": 2,
+  "from_qpu": 2,
+  "to_qpu": 3,
+  "path": [
+   2,
+   3
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   76,
+   79
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G8",
+  "control": 7,
+  "from_qpu": 1,
+  "to_qpu": 2,
+  "path": [
+   1,
+   2
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   93
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G9",
+  "control": 9,
+  "from_qpu": 2,
+  "to_qpu": 3,
+  "path": [
+   2,
+   3
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   98,
+   131
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G10",
+  "control": 3,
+  "from_qpu": 2,
+  "to_qpu": 1,
+  "path": [
+   2,
+   1
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   105
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G11",
+  "control": 1,
+  "from_qpu": 3,
+  "to_qpu": 1,
+  "path": [
+   3,
+   2,
+   1
+  ],
+  "ebits": 2,
+  "messages": 3,
+  "gates": [
+   126
+  ]
+ },
+ {
+  "type": "gate_teleport",
+  "id": "G12",
+  "control": 7,
+  "from_qpu": 1,
+  "to_qpu": 2,
+  "path": [
+   1,
+   2
+  ],
+  "ebits": 1,
+  "messages": 2,
+  "gates": [
+   110,
+   134
+  ]
+ }
+]

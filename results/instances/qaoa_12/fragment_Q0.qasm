@@ -1,0 +1,11 @@
+OPENQASM 3.0;
+include "stdgates.inc";
+bit[30] mid;
+bit[1] cut;
+bit[12] out;
+qubit[4] Q1_d;
+qubit[2] Q1_c;
+qubit[4] Q2_d;
+qubit[2] Q2_c;
+qubit[4] Q3_d;
+qubit[2] Q3_c;

@@ -45,7 +45,7 @@ def fig_stages(summ):
     ax.set_xticks(x, names)
     ax.set_ylabel("cost C relative to baseline")
     ax.set_ylim(0, 1.15)
-    ax.set_title("Each compiler stage lowers the weighted cost (same weights, same network)", loc="left")
+    ax.set_title("Weighted cost of each compiler stage relative to the static baseline (same weights and network)", loc="left")
     ax.legend(ncol=4, loc="upper left", bbox_to_anchor=(0, 1.0))
     fig.tight_layout()
     fig.savefig(f"{FIG}/cost_by_stage.png", dpi=170)
@@ -128,10 +128,10 @@ def fig_genai(g):
         ax.axis("off")
     axs[0].set_ylabel("best cost so far")
     h, l = axs[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.01))
+    fig.legend(h, l, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("GenAI ablation (SA seed 0): best-so-far cost vs evaluator calls", x=0.01, ha="left",
                  fontweight="bold")
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(f"{FIG}/genai_ablation.png", dpi=170)
     plt.close(fig)
 

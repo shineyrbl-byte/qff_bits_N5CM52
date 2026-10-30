@@ -1,0 +1,414 @@
+# Split the Circuit — technical report
+
+Team `TEAM-N5CM52` (solo: Avisha Srivastava). QFF 2026 Hackathon, Advanced track.
+
+## 1. Architecture
+
+```
+            ┌────────────┐   ┌──────────────┐   ┌────────────┐   ┌─────────────┐   ┌──────────────────────┐
+ circuit ──►│ IR (ir.py) │──►│ partitioner  │──►│ compiler   │──►│ scheduler   │──►│ controller (Aer)     │
+ network ──►│ 1q + CP(θ) │   │ KL / sliced /│   │ PhysOps +  │   │ + comm.     │   │ dynamic circuit or   │
+  (JSON)    └────────────┘   │ SA / GenAI   │   │ comm plan  │   │ manager     │   │ fragments → stitch   │
+                             └──────▲───────┘   └────────────┘   └─────────────┘   └──────────┬───────────┘
+                                    │  cost C + hard-constraint validator (cost.py)           │ fidelity / TVD /
+                                    └──────────────────────────────────────────────────────────┘ parity ± σ
+```
+
+Every optimiser (baseline, heuristics, simulated annealing, the LLM) produces the same object, a **Plan**:
+slice boundaries in circuit layers, a qubit→QPU table for every slice, and the set of CP gates covered by
+cutting. A plan is always scored by *compiling and scheduling it for real*; there is no proxy cost.
+
+## 2. Intermediate representation
+
+Inputs (QuantumCircuit or QASM) are transpiled once to `{u, rz, h, …} ∪ {cx, cz, cp, rzz, swap}` and every
+two-qubit gate is rewritten to **CP(θ)** (CX = H·CP(π)·H, CZ = CP(π), RZZ(θ) = RZ(θ)⊗RZ(θ)·CP(−2θ),
+SWAP = 3 CX). CP is symmetric and diagonal on both qubits, which gives two simplifications:
+
+* either operand can act as the "control" of a gate teleportation, so the compiler chooses the endpoint that
+  maximises packing;
+* one cutting decomposition covers every two-qubit gate.
+
+Each single-qubit gate is labelled *diagonal* or not; packing depends on this label. Benchmarks are frozen
+as QASM after normalisation, because Qiskit's unitary synthesis is not bit-reproducible across runs.
+
+## 3. Network model, durations and weights
+
+The network is given by QPUs (data capacity, communication capacity), links (e-bit rate), operation
+durations and cost weights (see README for the JSON format). Values used in all experiments:
+
+| quantity | value |
+|---|---|
+| 1q gate / 2q gate / measure / reset | 0.05 / 0.30 / 1.0 / 0.5 µs |
+| classical message latency | 1.0 µs |
+| e-bit generation per link | rate 0.25 µs⁻¹ (4 µs per e-bit, ≫ a local 2q gate), one at a time per link |
+| communication qubits per QPU | 2 |
+| cost weights | w₁ = 1 (per e-bit), w₂ = 1 (O_sampling), w₃ = 0.05 (per µs of makespan), w₄ = 0.1 (per message) |
+| max cuts per plan | 2 (bounds the 6^k cut variants) |
+| tolerances | statevector fidelity ≥ 0.999; TVD within the shot-noise floor; parity within 3σ for cut plans |
+
+No organiser defaults for weights or durations were provided, so these are our own choices. Every
+method in every comparison uses the same values.
+
+Networks: `net_2x5_all`, `net_3x4_all`, `net_3x5_all` (all-to-all), `net_4x4_line` and `net_4x4_ring`
+(sparse; remote operations between non-adjacent QPUs need entanglement swapping).
+
+## 4. Partitioning
+
+**Interaction graph.** Vertices are logical qubits. The weight `w_ij` is the number of CP gates between
+i and j in the window considered. After normalisation every two-qubit gate is exactly one CP, so the cut
+weight counts non-local gates. On sparse networks a cut edge between QPUs a and b is multiplied by
+`hops(a, b)`, the number of e-bits one remote interaction consumes there.
+
+**Static baseline: multi-way Kernighan–Lin.** Free slots are modelled as dummy vertices with no edges,
+so a swap with a dummy is a move and capacities are always respected. Each pass tentatively performs the
+best unlocked swap (even with negative gain), locks both nodes, and finally applies the prefix with the
+largest cumulative gain. Greedy growth from 4 seeds provides the starting points. On random 7-node
+instances KL matched the brute-force optimum in 13/20 cases and was within 3 in the rest (checked during
+development). The **baseline** is this partition, compiled with *one e-bit per remote gate*: no packing,
+no migrations, no cuts.
+
+**Time-sliced partition.** Layers are split into S slices holding roughly equal numbers of CP gates. Each
+slice is partitioned by KL on its own interaction graph plus an exponentially decayed look-ahead of later
+slices. A unary term `λ·hops(prev, new)` makes moving a qubit away from its previous QPU cost something,
+so reassignment is never free. S ∈ {2, 3, 4} and λ ∈ {1, 2} produce the heuristic seeds.
+
+**Optimiser.** Starting from the best seed, it greedily cuts the non-local gate that lowers C the most,
+then runs simulated annealing. The moves are:
+- move a qubit to another QPU over a slice range, swapping with an occupant if that QPU is full;
+- swap two qubits;
+- copy one slice's assignment onto the next, which removes migrations;
+- toggle a cut on a non-local gate, sampled with weight ∝ γ⁻⁴ so cheap gates are tried first.
+
+Each move is scored by a full compile and schedule. The budget is counted in evaluator calls.
+
+## 5. Non-local operations
+
+All primitives are emitted as QPU-local physical operations plus explicit e-bit, message and correction
+operations. Every primitive is verified by statevector simulation over random measurement branches
+(`tests/test_dqc.py`).
+
+**State teleportation (migration).** An e-bit (cA, cB) is created. QPU A performs CX(q, cA), H(q) and
+measures q and cA (2 bits). One message goes A→B, then QPU B applies X^{m₂} and Z^{m₁} to cB. A local
+SWAP moves the state into a free data slot that is in |0⟩. q and cA are reset and reused. Cost: 1 e-bit
+per hop, 1 message.
+
+When two full QPUs exchange qubits, the cycle is broken by letting one state wait ("held") in a
+communication qubit until the other side has teleported out.
+
+**Gate teleportation (cat-entangler).** For control c on QPU A and remote QPU R: an e-bit (cA, cR) is
+created, A performs CX(c, cA) and measures cA (bit m), sends m to R, and R applies X^m to cR. Now
+α|0⟩_c|0⟩_cR + β|1⟩_c|1⟩_cR, so cR is a Z-basis copy of c, and any CP(θ)(c, t) with t on R is executed
+locally as CP(θ)(cR, t). The disentangler is H(cR) and a measurement (bit m′) on R, a message R→A, and
+Z^{m′} on c. Cost: 1 e-bit per hop, 2 messages.
+
+**Gate packing.** One cat-entangled copy serves every CP between c and any qubit on R, provided that
+between those gates c undergoes only **Z-diagonal** operations. These include RZ/P/S/T, CP with local
+partners, CP with other remote QPUs (separate copies), and cut-side measurements in Z. The reason is that
+diagonal operations commute with the copy map |x⟩_c → |x⟩_c|x⟩_cR. A non-diagonal gate on c (H, RX,
+SX, U), a slice boundary, or eviction (see §6) closes the group. The compiler picks the control endpoint
+by look-ahead: whichever endpoint has more upcoming packable partners on the other QPU. Verified exactly
+in `test_gate_packing_shares_one_ebit`: 3 remote gates use 1 e-bit, fidelity 1.
+
+**Entanglement swapping.** When QPUs a and b are not linked, one e-bit per link of the shortest path is
+generated. Each intermediate QPU performs a Bell measurement on its two halves and sends the 2 bits to
+the endpoint, which applies the accumulated X/Z corrections. This consumes `hops` e-bits.
+
+**Gate cutting (implemented from scratch).** First,
+CP(θ) = e^{iθ/4} · RZ(θ/2)⊗RZ(θ/2) · exp(iφ Z⊗Z) with φ = θ/4. Writing U = cos φ I + i sin φ ZZ,
+
+U ρ U† = cos²φ ρ + sin²φ (ZZ)ρ(ZZ) + i sinφ cosφ [ZZ, ρ].
+
+With P± = (I ± Z)/2, the measure-and-sign channel M(ρ) = P₊ρP₊ − P₋ρP₋ = ½(Zρ + ρZ), and
+R± = e^{±iπ/4 Z}:
+
+(R₊·R₊† − R₋·R₋†)(ρ) = i[Z, ρ].
+
+A short calculation then gives
+
+i[Z₁Z₂, ρ] = (M₁ ⊗ (R₊ − R₋)₂)(ρ) + ((R₊ − R₋)₁ ⊗ M₂)(ρ),
+
+so CP(θ) is a signed sum of **six products of local operations**:
+
+| coefficient | QPU A | QPU B |
+|---|---|---|
+| cos²φ | I | I |
+| sin²φ | Z | Z |
+| +sinφ cosφ | M | R₊ |
+| −sinφ cosφ | M | R₋ |
+| +sinφ cosφ | R₊ | M |
+| −sinφ cosφ | R₋ | M |
+
+Here M is a mid-circuit Z measurement whose outcome multiplies the estimator by (−1)^m. The normalisation
+is γ = Σ|c| = 1 + 2|sin(θ/2)|, and the sampling cost grows as γ². `cutting._channel_check` verifies the
+identity as a channel on random density matrices to 1e-16.
+
+Reported overhead: O_sampling = Π γᵢ² − 1, i.e. the extra shots relative to the uncut circuit.
+Reconstruction draws shots for each joint variant in proportion to |coefficient| (total shots = base × Πγ²)
+and sums the signed estimates. Uncertainty is estimated by bootstrap.
+
+## 6. Communication manager and scheduler
+
+The compiler emits physical operations in program order. The scheduler is event-driven:
+
+* an operation starts once its explicit dependencies are done (measurement → message → correction) and
+  once the previous operation on every physical qubit or communication token it touches has finished;
+* an **e-bit generation** occupies the link for 1/rate. It also needs a free communication qubit at
+  **both** ends from the start of generation until the token is released (reset or swap-out), so the
+  scheduler never uses an e-bit before it exists and never exceeds the communication capacity;
+* communication qubits are granted **first-come-first-served in program order per QPU**;
+* a **classical message** takes the configured latency, and the correction waits for it.
+
+E-bits have no data dependencies, so they are generated as early as resources allow. Entanglement is
+therefore pre-distributed while the QPUs compute (visible in `figures/timeline_qft_8.png`).
+
+*Deadlock freedom.* The compiler reserves communication capacity: before a transient need (sender half,
+intermediate Bell pair) it evicts, i.e. closes, the oldest open packing groups held on that QPU, so that
+held + needed ≤ capacity. Combined with FIFO granting, every request waits only for operations earlier in
+program order, so the program-earliest unfinished operation can always progress. The scheduler still
+detects deadlock and raises an infeasibility error as a safety net.
+
+Output: start and end times for every operation, the communication-qubit index assigned to every e-bit
+half, the makespan, and peak data and communication occupancy per QPU (`results/instances/*/timeline.json`).
+
+**Independent validator** (`cost.validate`). It re-derives every hard constraint from the timeline and does
+not trust the scheduler:
+- data capacity;
+- communication occupancy from token lifetimes, plus no double-booked communication qubit;
+- no e-bit used before generation ends;
+- messages sent only after their measurements, and corrections run only after message arrival;
+- no physical qubit running two operations at once.
+
+During development it caught a real issue (sub-ns float overlap at release/grant instants), fixed with an
+explicit tolerance. All optimiser outputs and every GenAI proposal pass through it.
+
+## 7. Controller and reconstruction (Qiskit Aer)
+
+**Teleportation model.** The schedule becomes one global dynamic circuit with QPU-local registers
+(`Q0_d`, `Q0_c`, …), e-bit preparation (H + CX between communication qubits on the two QPUs, standing in
+for the physical link), `measure`, `reset` and `if_test` corrections, emitted in scheduled start-time
+order. Final measurements are mapped back to logical order.
+
+For simulation speed a compressed layout reuses a wire once its physical qubit has been reset. This is
+interval colouring over lifetimes, so the wire count equals the peak number of live physical qubits. It is
+the same physics, because a fresh wire and a reset qubit are both |0⟩. Per-QPU fragments are also
+exported with faithful registers in OpenQASM 3 (`results/instances/*/fragment_Q*.qasm`).
+
+**Cutting model.** When every non-local gate is cut, each QPU's fragment variants run as *independent*
+circuits; there is no quantum link at all. Each fragment yields a signed marginal over its logical qubits
+and its cut-measurement signs. The joint quasi-distribution is Σ_v c_v Π_f q_{f,v}(x_f), and fragments
+are shared between variants that need the same local labels (50 fragment runs instead of 36 × 2 for 2
+cuts). Plans mixing teleportation with a few cuts run each cut variant as a global dynamic circuit and
+combine the results with the signed coefficients. The two procedures are kept separate in code
+(`run_shots` vs `run_fragments`).
+
+**Verification metrics.**
+
+1. **Statevector fidelity.** Single-shot runs with different seeds sample different mid-circuit outcome
+   branches. For each branch the logical amplitudes are extracted at the final wires. We check
+   |⟨ψ_ideal|ψ⟩|² ≥ 0.999 and that the norm of the logical subspace is 1, which means every ancilla and
+   communication qubit is back in |0⟩. For cut plans this runs on every combination of the non-measuring
+   cut terms (I⊗I, Z⊗Z), whose exact logical reference is known. This checks the whole teleportation layer
+   of cut plans exactly.
+2. **Shot-based TVD** of the logical output distribution, compared with the *shot-noise floor*, i.e. the
+   TVD of an ideal sampler with the same number of shots. Dynamic circuits are simulated shot by shot, so
+   circuits needing more than 14 simulator wires use 1000 shots, or 300 above 18 wires. The floor is
+   computed for the same shot count.
+3. For cut reconstructions, the **global parity ⟨Z⊗…⊗Z⟩**, which is sensitive to correlations across
+   fragments, compared with the exact value within 3 bootstrap σ.
+
+A run that violates any hard constraint is marked invalid regardless of its output.
+
+## 8. Results
+
+Nine benchmarks covering the four required families (plus a clustered circuit for the cutting model):
+8–14 logical qubits on 2–4 QPUs with 4–5 data qubits each, including two sparse networks. Every number
+below is in `results/summary.json` and is reproduced by `scripts/make_figures.py`. The optimiser budget is
+1000 evaluator calls with seed 0.
+
+![cost by stage](figures/cost_by_stage.png)
+
+### 8.1 Performance (baseline → each added mechanism → full optimiser)
+
+The full table, including all four stages, is in `results/table_benchmarks.md`.
+
+| instance | network | baseline C | optimised C | Δ | e-bits base → opt | e-bits / 2q gate | messages | makespan µs | cuts (O_sampling) | migrations |
+|---|---|---|---|---|---|---|---|---|---|---|
+| qft_8 | 2×5 all | 21.38 | **5.98** | −72 % | 15 → 4 | 0.54 → 0.14 | 30 → 6 | 67.6 → 23.4 | 1 (0.21) | 2 |
+| qft_12 | 3×5 all | 61.86 | **30.28** | −51 % | 45 → 22 | 0.68 → 0.33 | 90 → 35 | 157.2 → 93.2 | 2 (0.11) | 9 |
+| qv_8 | 2×5 all | 25.67 | **9.53** | −63 % | 18 → 7 | 0.38 → 0.15 | 36 → 8 | 81.4 → 34.5 | 0 | 6 |
+| qv_10 | 3×4 all | 45.20 | **23.52** | −48 % | 33 → 17 | 0.44 → 0.23 | 66 → 26 | 112.1 → 54.2 | 2 (1.21) | 8 |
+| qaoa_10 | 3×4 all | 16.50 | **14.14** | −14 % | 12 → 10 | 0.40 → 0.33 | 24 → 20 | 41.9 → 42.9 | 0 | 0 |
+| qaoa_12 | 4×4 **line** | 21.95 | **20.85** | −5 % | 16 → 15 | 0.44 → 0.42 | 30 → 28 | 59.0 → 60.9 | 0 | 0 |
+| rcp_10 | 3×4 all | 19.34 | **16.71** | −14 % | 14 → 12 | 0.47 → 0.40 | 28 → 20 | 50.7 → 35.5 | 1 (0.93) | 4 |
+| rcp_14 | 4×4 **ring** | 32.01 | **30.72** | −4 % | 24 → 23 | 0.57 → 0.55 | 45 → 40 | 70.2 → 55.7 | 1 (0.93) | 4 |
+| clustered_10 | 2×5 all | 3.04 | 3.04 | 0 % | 2 → 2 | 0.08 | 4 | 12.8 | 0 | 0 |
+
+Totals: **179 → 112 e-bits (−37 %)** and 353 → 187 classical messages (−47 %). Peak communication-qubit
+occupancy is 2 on every QPU (= capacity) and data occupancy never exceeds capacity. All 36 plans
+(9 instances × 4 stages) pass the independent validator.
+
+What each mechanism buys (figure above):
+
+* **Gate packing** is decisive for QFT: every qubit has one long Z-diagonal run of controlled phases. On
+  qft_8 it cuts e-bits from 15 to 9 on the *same* partition. It gives nothing for QV, whose random SU(4)
+  blocks break diagonal runs after every gate.
+* **Time-sliced partitioning** gives the largest gain on QV (qv_8: 18 → 7 e-bits). Moving 6 qubits at 1
+  e-bit each is far cheaper than keeping a static cut through a dense, changing interaction pattern. On
+  QFT it pairs with packing: a migration makes a later diagonal run local.
+* **Gate cutting** is cheapest for small-angle gates, where γ² ≈ 1.05–1.4 costs less than an e-bit plus
+  2 messages, e.g. the CP(π/64) and CP(π/512) phases of qft_12 (O_sampling = 0.11 for two cuts). Where
+  the optimiser accepts a larger overhead (O ≈ 0.9–1.2 on qv_10, rcp_10, rcp_14), the cut also removes e-bits,
+  messages and waiting time, and the weighted sum is lower overall.
+* **QAOA on sparse networks and random CP circuits gain little.** 3-regular graphs have a near-optimal
+  static min-cut, and their RZZ gates sit between non-diagonal mixer layers, so there is nothing to pack.
+  On line and ring networks every remote gate between non-neighbours costs 2 e-bits (entanglement
+  swapping), so the optimiser keeps the static layout and only shortens the schedule. We report these
+  cases honestly; the structure of the circuit sets the limit on the gain.
+* **clustered_10** is already optimal for the baseline (2 bridge gates → 2 e-bits). It is used for the
+  cutting-only execution model (§8.3).
+
+### 8.2 Correctness (Qiskit Aer)
+
+Full table: `results/table_verification.md`. Baseline and optimised plans of all 9 instances pass, 18/18:
+
+* **Statevector fidelity = 1.000000000** (min over 3 random measurement branches; for cut plans over
+  every I/Z cut-term combination) with ancilla norm 1. The global dynamic circuits use 12–22 simulator
+  wires.
+* **Shot-based TVD** is at the shot-noise floor in every case, e.g. qft_8: 0.0576 vs floor 0.0623 at
+  4000 shots; qv_8: 0.0847 vs 0.0887. For ≥ 16 wires the shot count is lower (dynamic circuits are
+  simulated shot by shot), so both TVD and floor are large, but they agree (rcp_14: 0.765 vs 0.814 at
+  596 shots). The fidelity check is the primary, exact metric.
+* **Cut reconstructions** (signed quasi-probability over 6^k variants): the parity estimate lies within
+  1–2 σ of the exact value (qft_12: −0.020 ± 0.034 vs 0.001; qv_10: −0.006 ± 0.031 vs −0.027).
+
+### 8.3 Circuit-cutting execution model (independent fragments)
+
+`clustered_10` on 2 QPUs with **both** bridge gates CP(π/4) cut (γ² = 3.12 each, total overhead 9.7×) needs no e-bits, no
+messages and no quantum link. QPU 0 and QPU 1 each run 25 distinct fragment variants: 50 independent
+circuits (10⁶ shots in total) instead of 72 (36 joint variants × 2 fragments), because variants sharing local labels share runs. The stitched quasi-distribution has
+**TVD 0.019** to the exact distribution, and the parity estimate is **0.0212 vs exact 0.0195**.
+
+### 8.4 Scaling
+
+![scaling](figures/scaling.png)
+
+Cost metrics only (no simulation), with ⌈n/5⌉ QPUs of 5 data qubits, budget 500. The QFT advantage
+grows in absolute terms (24 qubits: 230 → 177 e-bits). Optimising a 276-gate circuit takes 37 s; the
+cost per evaluation (full compile + schedule) is a few ms to 70 ms. Random-CP and QAOA gains stay small,
+for the structural reasons in §8.1. `results/scaling.json`.
+
+### 8.5 Schedule
+
+![timeline](figures/timeline_qft_8.png)
+
+E-bit generation (4 µs, the slowest operation) starts at t = 0 on both QPUs and overlaps with local
+computation. The makespan of qft_8 is 23.4 µs, dominated by e-bit generation and the 1 µs message
+latencies of the teleportation corrections.
+
+## 9. GenAI component and ablation
+
+**What the LLM does.** It acts as a *plan proposer* (`src/dqc/genai.py`). The prompt contains:
+- the network (capacities, links, hop matrix, durations, weights);
+- the compiler's rules (packing, migration cost, cutting cost γ²);
+- a per-slice interaction list with the **packable diagonal runs** spelled out;
+- the 20 cheapest gates to cut;
+- the best deterministic heuristic plan and its cost breakdown.
+
+It returns JSON with 4 candidate plans per round: slice bounds, a qubit→QPU table per slice, and cut
+gate ids. Each candidate is
+1. parsed into a `Plan` and statically checked (shape, QPU indices, capacities, bounds, cut ids, max cuts);
+2. compiled and scheduled, and checked by the independent validator;
+3. scored with the same cost function.
+
+Rejections and cost breakdowns are fed back for the next round (3 rounds). Packing, scheduling,
+evaluation and validation are deterministic code. **The LLM contributes candidate assignments and cut
+choices only.** Model: Claude Sonnet via the `claude` CLI. All 27 prompts and responses are cached in
+`results/llm_cache/`, so the ablation replays offline (`DQC_LLM_OFFLINE=1`).
+
+**Validity.** 105/108 proposals were valid. The 3 rejected ones exceeded a QPU's data capacity in some
+slice and were caught by the static check; the rejection was fed back to the model.
+
+**Ablation.** Same instances, network, weights, evaluator, and a budget of **300 evaluator calls** per run.
+LLM proposals evaluated in the loop count against the budget. 3 annealing seeds each.
+
+![genai ablation](figures/genai_ablation.png)
+
+| instance | best raw LLM vs reference | noGenAI | GenAI+SA | SA←static | SA←LLM |
+|---|---|---|---|---|---|
+| qft_8 | 11.53 vs 11.21 | **6.38** | 6.85 | 7.47 | 9.89 |
+| qft_12 | **31.58** vs 34.38 | **29.93** | 31.02 | 35.55 | 31.44 |
+| qv_8 | 9.53 = 9.53 | 9.53 | 9.53 | 24.04 | 9.53 |
+| qv_10 | **23.52** vs 24.88 | 23.52 | 23.52 | 42.55 | 23.52 |
+| qaoa_10 | 16.43 vs 16.50 | **15.74** | 16.37 | 15.74 | 15.99 |
+| qaoa_12 | 21.71 vs 21.73 | **21.42** | 21.71 | 21.42 | 21.71 |
+| rcp_10 | **18.51** vs 19.32 | 18.58 | **17.50** | 18.67 | **17.50** |
+| rcp_14 | 31.03 vs 31.41 | **30.74** | 31.03 | 30.08 | 31.03 |
+| clustered_10 | 3.04 = 3.04 | 3.04 | 3.04 | 3.04 | 3.04 |
+
+(mean over 3 seeds; full table with evaluations-to-best in `results/table_genai.md`)
+
+Findings:
+
+1. **The LLM is a good proposer of plans.** In 6/9 instances its best proposal beats the heuristic plan it
+   was shown. On qv_10 it reaches **23.52, the same optimum the full annealer finds**, within 12 proposals.
+   On rcp_10 its plan leads to the **best result of any method** (17.50 vs 18.58 without GenAI, 6 % lower,
+   reached in 97 instead of 300+ evaluations). That plan used a placement the local-search moves did not
+   reach within budget.
+2. **The LLM's seed fixes where annealing starts.** Starting the annealer from the LLM's plan always beats
+   starting it from the static plan when the static start is poor (qv_8: 9.53 vs 24.04; qv_10: 23.52 vs
+   42.55). On qft_8 and qft_12, however, the LLM plan pulls GenAI+SA into a worse basin than the heuristic
+   seeds alone (6.85 vs 6.38, 31.02 vs 29.93). Because 12 of the 300 evaluations go to checking
+   proposals, GenAI+SA also has slightly less search budget.
+3. **Net effect: GenAI helps on 1/9 instances (rcp_10), ties on 3, and is slightly worse on 5.** We do
+   not claim a general improvement. The deterministic pipeline (KL seeds + windowed time slicing + greedy
+   cuts + annealing) already captures most of the structure. The LLM is most useful as a *diversifier*
+   that proposes qualitatively different layouts, and should be one seed among several rather than the
+   preferred one. A straightforward improvement, not done for lack of time, is to give it the annealer's
+   best plan in each round instead of only the initial heuristic plan.
+4. LLM latency (20–250 s per round) dwarfs evaluator time (≈ 1–70 ms per plan). We report *evaluator
+   calls* as the search-cost measure and list wall-clock separately in `results/genai/*.json`.
+
+## 10. Qubit reuse (extension 3.3)
+
+Physical communication qubits are reset and reused after every teleportation, and a data slot vacated by
+a migration is reset and refilled by the next arriving qubit. In simulation this is made explicit by
+interval colouring of physical-qubit lifetimes. For example, qft_12's optimised plan cycles 44 e-bit halves
+through 6 physical communication qubits and uses 15 data slots, yet needs only 18 simultaneously live wires. The
+fidelity check confirms that every reused qubit is returned to |0⟩, since the ancilla norm is 1.
+Measure-and-reset of *logical* qubits that finish early, as in the GidNET idea, is not implemented.
+
+## 11. Assumptions and limitations
+
+* **Simulated network, ideal operations.** E-bits are perfect Bell pairs; there is no noise, decoherence
+  while waiting, or heralding failure. Makespan is a model estimate from the configured durations, not a
+  hardware measurement. The weights and durations are our own (§3).
+* **Gate set.** Gate packing is implemented for CP with Z-diagonal runs; packing across X-type runs
+  (CX targets) and multi-control packing across QPUs are not.
+* **Cutting.** Only gate cutting of CP is implemented (no wire cutting). The number of cuts is capped at
+  2 per plan (6² variants); sampling overhead grows as Π γ², so cutting large-angle gates is never chosen.
+* **Optimisation.** KL, windowed slicing and annealing are heuristics without optimality guarantees.
+  Slice boundaries come from a fixed equal-CP-count grid (S ≤ 4) unless the LLM proposes its own. Groups
+  are closed at slice boundaries even when the control does not move.
+* **Verification scale.** Exact statevector checks cover all benchmarks (≤ 22 wires). Shot-based TVD for
+  ≥ 16-wire circuits uses few shots and is therefore a weak check; we rely on fidelity there. Scaling
+  results beyond 14 qubits are cost-model only.
+* **Scheduler.** It is greedy event-driven list scheduling with program-order priority; it is not optimal.
+  Communication requests are granted FIFO per QPU, which guarantees progress but can delay e-bit
+  pre-generation.
+* **GenAI.** A single model and prompt design, 3 rounds, 3 seeds: the ablation is small and the
+  conclusions in §9 are limited to these instances.
+
+## 12. Reused software, AI assistance, references
+
+Qiskit 2.6.1 and Qiskit Aer 0.18.2 (circuits, transpilation of inputs, QuantumVolume, QASM I/O,
+simulation), NumPy, SciPy, NetworkX, Matplotlib (`requirements.txt`). Teleportation, gate packing,
+entanglement swapping, gate cutting and reconstruction, partitioning, scheduling and validation are
+implemented in this repository during the hackathon. The project was built with Claude Code (Anthropic)
+as an AI coding assistant. Separately, the product's GenAI component calls Claude Sonnet as described
+in §9.
+
+References: Burt, Chen & Leung, arXiv:2408.01424 (generalised circuit partitioning); Sinha, Jha & Raj,
+arXiv:2505.07711 (LLM circuit partitioning); Eisert et al., PRA 62, 052317 (2000) (non-local gates,
+cat-entangler); Mitarai & Fujii, New J. Phys. 23, 023021 (2021) (gate cutting by quasi-probability);
+Uchehara et al., IEEE QCE 2024 (GidNET qubit reuse); IBM Quantum documentation on dynamic circuits
+and `if_test`.
