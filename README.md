@@ -34,7 +34,7 @@ QuantumCircuit / QASM ──► IR (1q gates + CP(θ)) ──► partitioner ─
 uv venv --python 3.12 .venv && VIRTUAL_ENV=.venv uv pip install -r requirements.txt   # or: python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 export PYTHONPATH=src
 
-python -m pytest -q tests                 # 13 correctness tests (~20 s)
+python -m pytest -q tests                 # 13 correctness tests (a few seconds)
 python scripts/demo.py                    # scripted walkthrough of every layer (~1 min)
 python scripts/make_figures.py            # figures + tables from saved results (no new jobs)
 
