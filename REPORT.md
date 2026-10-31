@@ -419,6 +419,38 @@ instances, however, a well-tuned deterministic search under the same evaluator b
 essentially the same final cost. We do not attribute the optimiser's results to the LLM.
 `results/agent/*.json`, `scripts/run_agent.py`, `results/table_agent.md`.
 
+### 9.1b The in-the-loop agent with Claude Opus
+
+The §9.1 experiment was repeated with Claude Opus as the kick source: same seeds, budget, annealing
+schedule and validator (`results/agent_opus/`, 0 failed calls, ≈ 48 min of LLM time). A first attempt
+was discarded because 52/54 calls had failed while the account's usage limit was reached; those runs
+had effectively no LLM, and none of their numbers are reported.
+
+| instance | no kicks | random kicks | Sonnet kicks | Opus kicks |
+|---|---|---|---|---|
+| qft_8 | **5.98** | **5.98** | **5.98** | **5.98** |
+| qft_12 | 29.42 | 29.40 | **29.39** | 29.40 |
+| qv_8 | 9.53 | 9.53 | 9.53 | **8.02** |
+| qv_10 | 23.52 | 23.52 | 23.52 | **22.51** |
+| qaoa_10 | **14.78** | **14.78** | 15.43 | 15.43 |
+| qaoa_12 | **21.28** | **21.28** | **21.28** | **21.28** |
+| rcp_10 | 17.83 | 18.45 | 18.15 | **16.48** |
+| rcp_14 | 30.74 | 30.74 | 30.72 | **30.72** |
+| clustered_10 | **3.04** | **3.04** | **3.04** | **3.04** |
+(mean final cost over 2 seeds; bold = best)
+
+| kick source | proposals beating the annealer's incumbent | final cost vs no kicks (better / equal / worse, 18 runs) |
+|---|---|---|
+| random | 0 / 216 | — |
+| Sonnet | 13 / 212 | 4 / 12 / 2 |
+| **Opus** | **33 / 216** | **9 / 7 / 2** |
+
+With Opus in the loop the agent is **better than pure annealing in half of all runs**: qv_8
+8.02 vs 9.53 (−16 %), rcp_10 16.48 vs 17.83 (−8 %), qv_10 22.51 vs 23.52 (−4 %). The rcp_10 result
+(16.48) is also below the full 1000-evaluation optimiser of §8 (16.71), so it is a new best-known plan.
+It only loses on qaoa_10 (15.43 vs 14.78). 203/216 proposals were valid; the rest were rejected by the
+validator.
+
 ### 9.2 Model comparison: Claude Opus vs Claude Sonnet
 
 The v1 loop (§9: 3 rounds × 4 proposals, the same prompts, validator and budget) was re-run with
@@ -451,8 +483,9 @@ The v1 loop (§9: 3 rounds × 4 proposals, the same prompts, validator and budge
   on 4 and equal on 1.
 
 **Updated conclusion for the GenAI component.** The LLM's contribution grows with model capability.
-Sonnet mainly diversifies (§9, §9.1). Opus produces **new best-known plans on three benchmarks**
-that the deterministic search did not find. Every one of them is accepted only after deterministic
+Sonnet mainly diversifies (§9, §9.1). Opus produces **new best-known plans on four benchmarks**
+(qv_8, qv_10, rcp_14, rcp_10) that the deterministic search did not find, and inside the search loop it
+improves the final result in 9/18 runs (§9.1b). Every one of them is accepted only after deterministic
 validation and Aer verification. The best practical setup is therefore the portfolio used throughout:
 deterministic seeds plus LLM proposals, with the validator and the real cost function as the judge.
 
