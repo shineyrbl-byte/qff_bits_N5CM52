@@ -270,6 +270,30 @@ def fig_hardware():
     plt.close(fig)
 
 
+def fig_pack_cap():
+    files = [("pack_cap_fake_torino.json", "Torino model (2.3 % readout error)"),
+             ("pack_cap_fake_kingston.json", "Kingston model"),
+             ("pack_cap_ibm_kingston.json", "real ibm_kingston")]
+    if not all(os.path.exists(os.path.join(ROOT, "results", f)) for f, _ in files):
+        return
+    caps = [1, 2, 3, 6]
+    fig, ax = plt.subplots(figsize=(8, 3.3))
+    for i, (f, lab) in enumerate(files):
+        d = json.load(open(os.path.join(ROOT, "results", f)))
+        v = [d["versions"][f"cap_{c}"]["tvd"] for c in caps]
+        e = [d["versions"][f"cap_{c}"]["tvd_std"] for c in caps]
+        ax.errorbar(caps, v, yerr=e, color=S[i], marker="o", ms=5, capsize=2, lw=2, label=lab, zorder=3)
+        ax.axhline(d["versions"]["direct"]["tvd"], color=S[i], lw=1, ls=":", zorder=2)
+    ax.set_xticks(caps, ["1\n(6 e-bits)", "2\n(3 e-bits)", "3\n(2 e-bits)", "6\n(1 e-bit)"])
+    ax.set_xlabel("gates sharing one e-bit (packing cap)")
+    ax.set_ylabel("TVD to ideal (lower is better)")
+    ax.set_title("Fan-out of 6 remote gates: more packing, less error (dotted: undistributed circuit)", loc="left")
+    ax.legend(loc="upper right", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(f"{FIG}/pack_cap.png", dpi=170)
+    plt.close(fig)
+
+
 def load_agent():
     out = {}
     for f in sorted(glob.glob(os.path.join(ROOT, "results/agent/*.json"))):
@@ -306,6 +330,7 @@ if __name__ == "__main__":
     tables(summ, g)
     fig_noise()
     fig_hardware()
+    fig_pack_cap()
     a = load_agent()
     if a:
         agent_table(a)

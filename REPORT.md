@@ -632,8 +632,52 @@ compared with the calibrated model of the same device.
   by a network link. The experiment validates the dynamic-circuit protocols and the value of packing,
   not a real inter-chip link.
 
+**Full compiled plans on the real chip (QFT-8).** `scripts/run_hardware_plans.py` ran three
+versions of QFT-8 on `ibm_kingston` (job `dbip01dep8hs73aobsb0`):
+- the undistributed circuit;
+- the static baseline plan: 15 e-bits, 30 feed-forward rounds;
+- the optimised plan: 4 e-bits, 2 migrations and 1 gate cut, whose 6 cut variants were run and
+  recombined *on the hardware* with signed weights.
+
+| plan | e-bits | feed-forward rounds | 2q gates | Hellinger fidelity, model | **Hellinger fidelity, real** | TVD, real |
+|---|---|---|---|---|---|---|
+| undistributed | 0 | 0 | 92 | 0.949 | **0.916** | 0.190 |
+| static baseline | 15 | 30 | 243 | 0.888 | **0.234** | 0.785 |
+| optimised | 4 | 8 | 120 | 0.933 | **0.555** | 0.549 |
+
+On real hardware the optimised plan keeps **2.4× the fidelity of the baseline (0.55 vs 0.23)**. The
+calibrated model predicted a gap of only 0.93 vs 0.89, which again confirms that real feed-forward
+rounds are far more expensive than the model assumes, so cutting e-bits and messages is worth more
+than our simulated cost suggests. Both distributed versions remain well below the undistributed
+circuit (0.92): on today's hardware distribution has a real price, and the compiler's job is to
+minimise it. (Raw results: `results/hardware_plans_ibm_kingston.json`.)
+
 Reproduce with `python scripts/run_hardware.py --backend ibm_kingston --real` (needs a saved IBM
 Quantum account); raw results are in `results/hardware_ibm_kingston.json`.
+
+### 10.9 Readout-aware packing: how many gates should share one e-bit?
+
+§10.5 raised a concern: with high readout error, one wrong mid-circuit result corrupts every gate in
+a packed group. The network option `max_pack` caps the gates per packed e-bit, and the compiler
+closes and reopens the group when the cap is reached (`test_packing_cap_limits_gates_per_ebit`).
+`scripts/run_pack_cap.py` tests caps 1, 2, 3 and 6 on a fan-out of 6 remote CP gates:
+
+![packing cap](figures/pack_cap.png)
+
+| cap (e-bits) | Torino model | Kingston model | **real ibm_kingston** (job `dbisop6ne4hc73bf8gag`) |
+|---|---|---|---|
+| 1 (6) | 0.170 | 0.105 | **0.611** |
+| 2 (3) | 0.156 | 0.119 | **0.513** |
+| 3 (2) | 0.163 | 0.085 | **0.368** |
+| 6 (1) | 0.096 | 0.083 | **0.128** |
+| undistributed | 0.080 | 0.075 | **0.108** |
+
+**Full packing wins everywhere, and on real hardware the trend is strictly monotonic:** every extra
+gate per e-bit lowers the error, from 0.61 with no packing to 0.13 with full packing, within 0.02 of
+the undistributed circuit. The correlated-readout effect from §10.5 appears only for very small groups
+on high-readout-error devices. It is outweighed by the cost of each extra feed-forward round as soon as
+a group serves more than a few gates. The compiler therefore keeps full packing by default (cap
+disabled) and exposes `max_pack` for devices where readout is the dominant error.
 
 ### 10.7 Notebook walkthrough and interactive explorer
 
@@ -699,6 +743,16 @@ plan for handoff_8 (O = 255); with the extra seeds it finds the minimal 1-cut pl
   pre-generation.
 * **GenAI.** A single model and prompt design, 3 rounds, 3 seeds: the ablation is small and the
   conclusions in §9 are limited to these instances.
+
+## 11b. Future work (not implemented)
+
+* Real inter-chip links: run the same protocols across two IBM processors once a quantum
+  interconnect exists. Today both "QPUs" share one chip.
+* Error-corrected or purified e-bits (entanglement distillation) inside the communication manager.
+* A feed-forward-latency term in the cost model. Real hardware penalises each feed-forward round far
+  more than our calibrated simulation (§10.6, §10.9).
+* Larger circuits, beyond exact simulation, with verification by tensor networks or classical shadows.
+* An LLM fine-tuned on validated partitions, and wire cuts proposed by the LLM agent.
 
 ## 12. Reused software, AI assistance, references
 

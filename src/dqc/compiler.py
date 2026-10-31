@@ -388,8 +388,8 @@ class Compiler:
             self._op("g2", (g["remote"],), (("t", g["token"]), self._slot(tgt)), gate="cp",
                      params=o.params, tag=g["tag"])
             g["gates"].append(o.idx)
-            if not self.packing:
-                self._close(g)
+            if not self.packing or (self.net.max_pack and len(g["gates"]) >= self.net.max_pack):
+                self._close(g)   # unpacked, or the readout-aware cap is reached
         self._close_where(lambda g: True)
         final = {q: (self.loc[q], self.slot[q]) for q in range(n)}
         thetas = [c[2] for c in self.cut_list]

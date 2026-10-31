@@ -56,6 +56,7 @@ class Network:
     max_cuts: int = 2
     noise: dict = None          # optional: {"ebit_fidelity", "t_mem", "p2", "p_meas"}, see noise.py
     allow_wire_cuts: bool = False   # let the optimiser replace migrations by wire cuts
+    max_pack: int = 0               # >0: at most this many gates share one packed e-bit (readout-aware packing)
 
     def __post_init__(self):
         self.g = nx.Graph()
@@ -106,6 +107,7 @@ class Network:
             max_cuts=d.get("max_cuts", 2),
             noise=d.get("noise"),
             allow_wire_cuts=d.get("allow_wire_cuts", False),
+            max_pack=d.get("max_pack", 0),
         )
 
     @classmethod
@@ -124,6 +126,7 @@ class Network:
             "max_cuts": self.max_cuts,
             **({"noise": self.noise} if self.noise else {}),
             **({"allow_wire_cuts": True} if self.allow_wire_cuts else {}),
+            **({"max_pack": self.max_pack} if self.max_pack else {}),
         }
 
 

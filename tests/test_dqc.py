@@ -178,3 +178,14 @@ def test_unlinked_qpus_force_cuts_and_reconstruct_exactly():
     assert prog.stats["ebits"] == 0 and prog.stats["n_wire_cuts"] == 1
     r = simulate_fidelity(prog, sch, net, c, NoiseModel(1.0, 1e12, 0.0), trajectories=400, seed=2)
     assert abs(r["F_sim"] - 1) < 4 * r["F_sim_stderr"] + 0.02
+
+
+def test_packing_cap_limits_gates_per_ebit():
+    c = _fanout(5)
+    net = make_network("t", 2, 4)
+    net.max_pack = 2
+    prog, sch = _run(c, net, Plan([0, c.n_layers], np.array([[0, 1, 1, 1, 1]])))
+    groups = [g for g in prog.comm_plan if g["type"] == "gate_teleport"]
+    assert all(len(g["gates"]) <= 2 for g in groups) and prog.stats["ebits"] == 2
+    v = verify_statevector(prog, sch, net, c, branches=3)
+    assert v["min_fidelity"] > 1 - 1e-9
