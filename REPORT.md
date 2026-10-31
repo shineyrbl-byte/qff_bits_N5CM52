@@ -419,6 +419,43 @@ instances, however, a well-tuned deterministic search under the same evaluator b
 essentially the same final cost. We do not attribute the optimiser's results to the LLM.
 `results/agent/*.json`, `scripts/run_agent.py`, `results/table_agent.md`.
 
+### 9.2 Model comparison: Claude Opus vs Claude Sonnet
+
+The v1 loop (§9: 3 rounds × 4 proposals, the same prompts, validator and budget) was re-run with
+**Claude Opus** (`DQC_LLM_MODEL=opus`; `results/genai_opus/`, ≈ 60 min of LLM time).
+
+| instance | reference | best raw proposal: Sonnet / Opus | full optimiser (§8, 1000 evals) | valid: Sonnet / Opus |
+|---|---|---|---|---|
+| qft_8 | 11.21 | 11.53 / 8.85 | **5.98** | 11/12 / 11/12 |
+| qft_12 | 34.38 | 31.58 / 31.58 | **30.28** | 12/12 / 12/12 |
+| qv_8 | 9.53 | 9.53 / **8.02** | 9.53 | 12/12 / 12/12 |
+| qv_10 | 24.88 | 23.52 / **20.91** | 23.52 | 12/12 / 12/12 |
+| qaoa_10 | 16.50 | 16.43 / 16.40 | **14.14** | 11/12 / 12/12 |
+| qaoa_12 | 21.73 | 21.71 / 21.71 | **20.85** | 11/12 / 12/12 |
+| rcp_10 | 19.32 | 18.51 / 18.23 | **16.71** | 12/12 / 12/12 |
+| rcp_14 | 31.41 | 31.03 / **29.62** | 30.72 | 12/12 / 12/12 |
+| clustered_10 | 3.04 | 3.04 / 3.04 | 3.04 | 12/12 / 12/12 |
+
+* **Opus is the stronger proposer.** It beat the reference plan on 8/9 instances (Sonnet 6/9), and
+  107/108 of its proposals were valid.
+* **On 3/9 instances Opus's raw plans beat the full deterministic optimiser,** even at 1000 evaluations:
+  qv_8 **8.02 vs 9.53 (−16 %)**, qv_10 **20.91 vs 23.52 (−11 %)**, rcp_14 **29.62 vs 30.72 (−4 %)**.
+  All three were re-verified on Aer: statevector fidelity 1.000000, no constraint violations
+  (`results/genai_opus_verified.json`). Its stated reasoning is specific and matches what the plans do:
+  > qv_8: "Best layout so far, with the last boundary moved later so the q0/q5 teleports overlap idle
+  > time and shorten the makespan."
+  > rcp_14: "in slice 1 qubit 8 goes to QPU3 next to 13 … the two 8-13 gates become local; e-bit total
+  > unchanged, fewer messages."
+* On the other 6 instances the deterministic optimiser stays better or equal (QFT and QAOA especially),
+  and annealing seeded with Opus plans under the 300-evaluation ablation budget is better on 4, worse
+  on 4 and equal on 1.
+
+**Updated conclusion for the GenAI component.** The LLM's contribution grows with model capability.
+Sonnet mainly diversifies (§9, §9.1). Opus produces **new best-known plans on three benchmarks**
+that the deterministic search did not find. Every one of them is accepted only after deterministic
+validation and Aer verification. The best practical setup is therefore the portfolio used throughout:
+deterministic seeds plus LLM proposals, with the validator and the real cost function as the judge.
+
 ## 10. Extensions
 
 ### 10.1 Qubit reuse (brief §3.3)
