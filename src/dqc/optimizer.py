@@ -24,6 +24,8 @@ class Tracker:
     def __call__(self, plan):
         r = evaluate(self.circ, self.net, plan, packing=self.packing)
         self.evals += 1
+        if self.best_plan is None:
+            self.best_plan = plan          # start point even if every seed is infeasible
         if r["cost"] < self.best:
             self.best, self.best_plan = r["cost"], plan
         self.trace.append((self.evals, self.best, time.perf_counter() - self.t0))
@@ -56,6 +58,16 @@ def random_move(plan, circ, net, rng):
             o = nl[int(rng.choice(len(nl), p=w / w.sum()))]
             cuts.add(o.idx)
         p.cuts = frozenset(cuts)
+        return p
+    if 0.15 <= r < 0.20 and S > 1 and net.max_cuts > 0 and net.wire_cuts_enabled:
+        # toggle a wire cut on an existing migration
+        migs = [(s_, q_) for s_ in range(1, S) for q_ in range(n) if p.assign[s_ - 1][q_] != p.assign[s_][q_]]
+        wc = set(p.wire_cuts)
+        if wc and (rng.random() < 0.5 or not migs):
+            wc.discard(sorted(wc)[int(rng.integers(len(wc)))])
+        elif migs and len(wc) + len(p.cuts) < net.max_cuts:
+            wc.add(migs[int(rng.integers(len(migs)))])
+        p.wire_cuts = frozenset(wc)
         return p
     if r < 0.25 and S > 1:
         s = int(rng.integers(0, S - 1))
@@ -135,6 +147,10 @@ def seed_plans(circ, net, slice_options=(1, 2, 3, 4)):
         if S > 1:
             for pen in (1.0, 2.0):
                 plans.append(windowed_plan(circ, net, S, move_penalty=pen))
+    if net.wire_cuts_enabled:
+        # one boundary at every layer: lets a single (wire-cut) move happen exactly where needed
+        for L in range(1, circ.n_layers):
+            plans.append(windowed_plan(circ, net, 2, move_penalty=3.0, bounds=[0, L, circ.n_layers], lookahead=0.0))
     return plans
 
 

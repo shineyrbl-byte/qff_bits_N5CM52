@@ -501,16 +501,111 @@ QPUs.
 | handoff_8 | 8 | 4e-16 | 0.020 | −0.019 / −0.017 |
 | handoff_10 | 10 | 5e-16 | 0.024 | 0.007 / 0.007 |
 
-Wire cutting is exact, but γ² = 16 makes it expensive. In the cost model a state teleportation
-(1 e-bit + 1 message) is almost always cheaper, so wire cutting is offered as a standalone primitive
-for links that are missing or very noisy. It is not chosen by the optimiser.
+Wire cutting is exact, but γ² = 16 makes it expensive. Where a quantum link exists, a state
+teleportation (1 e-bit + 1 message) is almost always cheaper. The integrated version (§10.8) lets the
+optimiser choose wire cuts, and the compiler forces them across QPUs with no quantum path.
 `results/wirecut.json`, `scripts/run_wirecut.py`.
 
-### 10.4 Notebook walkthrough
+### 10.4 Noise and timing calibrated on real IBM devices
 
-`notebooks/walkthrough.ipynb` is stored with executed outputs and rebuilt by
-`scripts/make_notebook.py`. It takes one circuit through baseline, packing, optimisation, a QPU
-fragment, Aer verification, noise, cutting-only execution, wire cutting and qubit reuse.
+`scripts/run_device_noise.py`. Each QPU of the network takes the median single-qubit, two-qubit,
+measure and reset durations, two-qubit error, T2 and readout error of a real IBM device. The values
+come from the calibration snapshots in `qiskit_ibm_runtime.fake_provider`. E-bit fidelity is not a
+device property, since no inter-chip links exist yet, so it stays at 0.97. Readout error is modelled
+exactly: X, measure, X flips the recorded bit and leaves the post-measurement state correct.
+
+| device (median) | 2q error | T2 | readout | 2q time | measure time |
+|---|---|---|---|---|---|
+| ibm_torino (Heron) | 0.42 % | 141 µs | 2.3 % | 0.068 µs | 1.56 µs |
+| ibm_brisbane (Eagle) | 0.77 % | 150 µs | 2.0 % | 0.66 µs | 1.30 µs |
+
+Simulated logical fidelity (128 trajectories) for baseline → noise-blind optimiser → noise-aware
+optimiser (w_noise = 50):
+
+| instance | Torino | Brisbane |
+|---|---|---|
+| qft_8 | 0.21 → **0.55** → 0.49 | 0.20 → 0.43 → **0.50** |
+| qv_8 | 0.07 → **0.36** → 0.28 | 0.08 → **0.33** → **0.33** |
+| rcp_10 | 0.10 → 0.09 → **0.17** | 0.12 → **0.13** → 0.10 |
+| clustered_10 | 0.66 → 0.66 → **0.94** | 0.69 → 0.69 → **0.81** |
+
+The conclusion of §10.2 holds with real device parameters. The cost-optimised plans keep 2.5–5× more
+fidelity than the baseline on QFT and QV. The noise term is a mixed blessing. It finds the all-cut plan
+for clustered_10 (0 e-bits; fidelity 0.66 → 0.94), but elsewhere it trades e-bits for longer or more
+measurement-heavy schedules that cost fidelity, partly because 2 % mid-circuit readout errors are now
+in play. `results/device_noise.json`.
+
+### 10.5 Teleportation primitives as real dynamic circuits on an IBM device model
+
+`scripts/run_hardware.py` compiles three versions of one logical circuit, a control qubit fanning CP
+gates out to 3 qubits on the "other QPU":
+- *direct*: the original circuit, not distributed;
+- *packed*: distributed with one shared cat-entangled e-bit;
+- *unpacked*: distributed with one e-bit per gate.
+
+Each version is transpiled to the device's native gates and qubit connectivity and runs through
+Qiskit Runtime's `SamplerV2` with real mid-circuit measurements and `if_test` feed-forward. Both
+"QPUs" sit on one chip. Below: the device model `fake_torino` (Aer with the device's calibrated noise),
+8000 shots × 5 repeats; a real-hardware run is §10.6.
+
+| version | e-bits | mid-circuit meas. | feed-forward ops | 2q gates (after routing) | TVD to ideal |
+|---|---|---|---|---|---|
+| direct | 0 | 0 | 0 | 5 | 0.029 ± 0.005 |
+| packed | 1 | 2 | 2 | 10 | 0.071 ± 0.004 |
+| unpacked | 3 | 6 | 6 | 14 | 0.064 ± 0.005 |
+| shot-noise floor | | | | | 0.013 |
+
+A finding we did not expect: **packing does not reduce the error here, although it halves the
+measurements and saves 4 two-qubit gates.** With 2.3 % readout error, a single wrong mid-circuit
+result in the packed version corrupts *all three* gates through the shared copy. In the unpacked
+version each wrong result spoils only one small-angle gate, which perturbs the output distribution
+much less. Packing reduces the *expected number* of errors but makes each error *correlated*. Once
+the model includes readout errors, the cost estimate penalises every measurement, but it does not yet
+capture this correlation. Capping group size by readout error, or repeating mid-circuit measurements,
+are natural next steps.
+
+### 10.7 Notebook walkthrough and interactive explorer
+
+* `notebooks/walkthrough.ipynb` is stored with executed outputs and rebuilt by
+  `scripts/make_notebook.py`. It takes one circuit through baseline, packing, optimisation, a QPU
+  fragment, Aer verification, noise, cutting-only execution, wire cutting and qubit reuse.
+* `explorer/index.html` plus `explorer/data.json` (built by `scripts/export_explorer.py`) is an
+  interactive page. For every benchmark it shows baseline against optimised: the qubit-to-QPU map
+  per layer, with every remote gate drawn by how it is covered (shared e-bit, single e-bit, cut);
+  the per-QPU schedule, with a play button that animates the timeline and counts e-bits; and the
+  communication plan in words. Open it with any static file server, e.g.
+  `python -m http.server -d explorer`.
+
+### 10.8 QPUs without a quantum link: forced and optimised wire and gate cuts
+
+The network model now allows QPUs with **no quantum path** between them, i.e. classical messages
+only. The compiler then:
+- covers a remote gate between such QPUs by a gate cut,
+- covers a qubit move between them by a wire cut (source: basis measurement or discard; destination:
+  eigenstate preparation on a fresh slot, with no communication qubit needed),
+- and rejects any plan that would need an e-bit between them.
+
+Cut variants of both kinds share one framework (`cutting.cut_terms`), so the scheduler, the controller,
+the signed reconstruction and the noisy-fidelity estimator handle them unchanged. On networks with
+unlinked QPUs, or with `allow_wire_cuts`, the annealer can also toggle wire cuts on any migration, and
+extra seeds place a single slice boundary at every layer. Earlier results are unaffected: the new move
+is only active on such networks, and the saved qft_8 optimum reproduces bit for bit.
+
+Verification: wire-cut plans leave a mixed state on the discarded branch, so the exact branch check
+is replaced by the noiseless signed fidelity estimator (it must equal 1) plus shot reconstruction.
+
+| case | e-bits | gate cuts | wire cuts | O_sampling | noiseless fidelity | parity (shots / exact) |
+|---|---|---|---|---|---|---|
+| handoff_8, 2 QPUs, no link | 0 | 0 | 1 | 15 | 1.05 ± 0.05 | 0.001 ± 0.014 / −0.017 |
+| handoff_10, 2 QPUs, no link | 0 | 0 | 1 | 15 | 0.94 ± 0.05 | 0.003 ± 0.014 / 0.007 |
+| clustered_10, 2 QPUs, no link | 0 | 2 | 0 | 8.7 | 0.99 ± 0.03 | 0.032 ± 0.018 / 0.019 |
+| handoff_10, Q0–Q1 linked (3+3), Q2 isolated (6) | 3 | 1 | 1 | 123 | 0.95 ± 0.10 | 0.026 ± 0.017 / 0.007 |
+| handoff_10, Q0–Q1 linked (4+4), Q2 isolated (4) | infeasible: would need 6 cuts, max 2 | | | | | |
+
+All feasible plans reproduce the original circuit within error bars. A teleportation-only compiler
+cannot run any of these cases. Before seeding by single boundaries the annealer found a 2-wire-cut
+plan for handoff_8 (O = 255); with the extra seeds it finds the minimal 1-cut plan (O = 15).
+`results/islands.json`, `scripts/run_islands.py`.
 
 ## 11. Assumptions and limitations
 

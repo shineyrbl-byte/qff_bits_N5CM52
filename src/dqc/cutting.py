@@ -38,22 +38,50 @@ def cp_cut_terms(theta: float):
     ]
 
 
-def gamma(theta: float) -> float:
-    return float(sum(abs(c) for c, _, _ in cp_cut_terms(theta)))
+WIRE_TERMS = [(0.5, "T", "P0"), (0.5, "T", "P1"),
+              (0.5, "MX", "P+"), (-0.5, "MX", "P-"), (0.5, "MY", "P+i"), (-0.5, "MY", "P-i"),
+              (0.5, "MZ", "P0"), (-0.5, "MZ", "P1")]
+"""Wire cut (see wirecut.py): source side measures in a basis (sign (-1)^m) or discards ("T");
+destination side prepares an eigenstate on a fresh qubit.  gamma = 4."""
 
 
-def sampling_overhead(thetas) -> float:
+def cut_terms(spec):
+    """Terms of a cut: spec is a CP angle (gate cut) or the string "wire" (wire cut)."""
+    return WIRE_TERMS if spec == "wire" else cp_cut_terms(spec)
+
+
+def gamma(spec) -> float:
+    return float(sum(abs(c) for c, _, _ in cut_terms(spec)))
+
+
+def sampling_overhead(specs) -> float:
     """Extra sampling factor relative to the uncut circuit: prod(gamma^2) - 1 (0 if no cuts)."""
     g = 1.0
-    for t in thetas:
+    for t in specs:
         g *= gamma(t) ** 2
     return g - 1.0
 
 
 def apply_label(qc, label: str, qubit, clbit=None):
     """Append the local operation for one side of a cut term to a qiskit circuit."""
-    if label == "I":
+    if label in ("I", "T", "P0"):
         return
+    if label == "MX":
+        qc.h(qubit); qc.measure(qubit, clbit); return
+    if label == "MY":
+        qc.sdg(qubit); qc.h(qubit); qc.measure(qubit, clbit); return
+    if label == "MZ":
+        qc.measure(qubit, clbit); return
+    if label == "P1":
+        qc.x(qubit); return
+    if label == "P+":
+        qc.h(qubit); return
+    if label == "P-":
+        qc.x(qubit); qc.h(qubit); return
+    if label == "P+i":
+        qc.h(qubit); qc.s(qubit); return
+    if label == "P-i":
+        qc.x(qubit); qc.h(qubit); qc.s(qubit); return
     if label == "Z":
         qc.z(qubit)
     elif label == "R+":
@@ -66,9 +94,9 @@ def apply_label(qc, label: str, qubit, clbit=None):
         raise ValueError(label)
 
 
-def variants(cut_thetas):
+def variants(cut_specs):
     """Enumerate all joint variants for a list of cuts: (coef_product, [term_index per cut])."""
-    per_cut = [cp_cut_terms(t) for t in cut_thetas]
+    per_cut = [cut_terms(t) for t in cut_specs]
     for combo in itertools.product(*[range(len(p)) for p in per_cut]):
         coef = 1.0
         for pc, j in zip(per_cut, combo):

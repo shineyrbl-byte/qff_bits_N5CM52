@@ -7,6 +7,10 @@ from dataclasses import asdict, dataclass, field
 import networkx as nx
 
 
+class InfeasiblePlan(Exception):
+    pass
+
+
 @dataclass
 class QPU:
     name: str
@@ -50,15 +54,16 @@ class Network:
     weights: Weights = field(default_factory=Weights)
     tolerance: dict = field(default_factory=lambda: {"fidelity": 0.999, "tvd": 0.05})
     max_cuts: int = 2
-    noise: dict = None          # optional: {"ebit_fidelity", "t_mem", "p2"}, see noise.py
+    noise: dict = None          # optional: {"ebit_fidelity", "t_mem", "p2", "p_meas"}, see noise.py
+    allow_wire_cuts: bool = False   # let the optimiser replace migrations by wire cuts
 
     def __post_init__(self):
         self.g = nx.Graph()
         self.g.add_nodes_from(range(len(self.qpus)))
         for l in self.links:
             self.g.add_edge(l.a, l.b, rate=l.ebit_rate, time=1.0 / l.ebit_rate)
-        if not nx.is_connected(self.g):
-            raise ValueError("QPU network must be connected")
+        # QPUs without a quantum path between them can still exchange classical messages:
+        # operations between them must then be covered by gate cuts or wire cuts.
         self._paths = dict(nx.all_pairs_dijkstra_path(self.g, weight="time"))
 
     @property
@@ -71,9 +76,18 @@ class Network:
 
     def path(self, a: int, b: int) -> list:
         """Cheapest QPU path for an e-bit between a and b (entanglement swapping if > 1 hop)."""
+        if b not in self._paths[a]:
+            raise InfeasiblePlan(f"no quantum link between QPU {a} and QPU {b}")
         return self._paths[a][b]
 
-    def ebit_time(self, a: int, b: int) -> float:
+    def linked(self, a: int, b: int) -> bool:
+        return b in self._paths[a]
+
+    @property
+    def wire_cuts_enabled(self) -> bool:
+        return self.allow_wire_cuts or any(not self.linked(a, b) for a in range(self.k) for b in range(self.k))
+
+    def ebit_time(self, a: int, b: int) -> float:  # noqa: D401
         return self.g.edges[a, b]["time"]
 
     def hops(self, a: int, b: int) -> int:
@@ -91,6 +105,7 @@ class Network:
             tolerance=d.get("tolerance", {"fidelity": 0.999, "tvd": 0.05}),
             max_cuts=d.get("max_cuts", 2),
             noise=d.get("noise"),
+            allow_wire_cuts=d.get("allow_wire_cuts", False),
         )
 
     @classmethod
@@ -108,6 +123,7 @@ class Network:
             "tolerance": self.tolerance,
             "max_cuts": self.max_cuts,
             **({"noise": self.noise} if self.noise else {}),
+            **({"allow_wire_cuts": True} if self.allow_wire_cuts else {}),
         }
 
 

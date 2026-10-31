@@ -37,7 +37,7 @@ QuantumCircuit / QASM ──► IR (1q gates + CP(θ)) ──► partitioner ─
 uv venv --python 3.12 .venv && VIRTUAL_ENV=.venv uv pip install -r requirements.txt   # or: python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 export PYTHONPATH=src
 
-python -m pytest -q tests                 # 17 correctness tests (a few seconds)
+python -m pytest -q tests                 # 18 correctness tests (a few seconds)
 python scripts/demo.py                    # scripted walkthrough of every layer (~1 min)
 # notebooks/walkthrough.ipynb             # the same walkthrough + extensions, with saved outputs
 python scripts/make_figures.py            # figures + tables from saved results (no new jobs)
@@ -90,6 +90,7 @@ Cost: `C = 1.0·N_ebit + 1.0·O_sampling + 0.05·T_makespan[us] + 0.1·N_message
 | `src/dqc/wirecut.py` | wire cutting: fragments, signed reconstruction |
 | `src/dqc/reuse.py` | logical qubit reuse (measure + reset), exact verification |
 | `notebooks/` | executed walkthrough notebook |
+| `explorer/` | interactive results explorer (`python -m http.server -d explorer`, then open http://localhost:8000) |
 | `scripts/` | experiments, scaling, GenAI ablation, figures, demo |
 | `results/` | saved metrics (`summary.json`, `table_*.md`, per-instance comm plans, timelines, per-QPU fragments in OpenQASM 3, GenAI logs, LLM cache) |
 | `figures/` | plots produced by `make_figures.py` |

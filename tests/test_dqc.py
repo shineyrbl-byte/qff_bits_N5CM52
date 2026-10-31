@@ -163,3 +163,18 @@ def test_wire_cut_reconstruction_is_exact():
     m = c.meta
     P, info = reconstruct(c, m["handoff_qubit"], m["cut_layer"], m["group_a"], m["group_b"])
     assert tvd(P, reference(c)[1]) < 1e-12 and info["fragment_runs"] == 10
+
+
+def test_unlinked_qpus_force_cuts_and_reconstruct_exactly():
+    from dqc.network import Network, QPU
+    from dqc.noise import NoiseModel, simulate_fidelity
+    from dqc.wirecut import handoff_circuit
+    c = handoff_circuit(size=3, depth=2, seed=4)
+    net = Network("nolink", [QPU("Q0", 4, 2), QPU("Q1", 4, 2)], [])
+    h, L = c.meta["handoff_qubit"], c.meta["cut_layer"]
+    a0 = np.array([0, 0, 0, 1, 1, 1]); a1 = a0.copy(); a1[h] = 1
+    plan = Plan([0, L, c.n_layers], np.array([a0, a1]))
+    prog, sch = _run(c, net, plan)
+    assert prog.stats["ebits"] == 0 and prog.stats["n_wire_cuts"] == 1
+    r = simulate_fidelity(prog, sch, net, c, NoiseModel(1.0, 1e12, 0.0), trajectories=400, seed=2)
+    assert abs(r["F_sim"] - 1) < 4 * r["F_sim_stderr"] + 0.02

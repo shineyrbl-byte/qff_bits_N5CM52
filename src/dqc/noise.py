@@ -4,6 +4,8 @@ Aer simulation to validate it.
 Noise model (network JSON field "noise"):
   * e-bit: Werner state of fidelity F  ==  2-qubit depolarising channel, lambda = 4(1-F)/3
   * local 2-qubit gate (and each of the 3 CX of a SWAP): 2-qubit depolarising, p2
+  * readout error p_meas on every mid-circuit measurement: the recorded bit is flipped (X, measure,
+    X flips the record and leaves the post-measurement state correct, an exact model)
   * idle dephasing on every qubit that holds quantum information while it waits between
     scheduled operations: Z-flip probability r = (1 - exp(-t / T_mem)) / 2
     (not applied to qubits known to be |0>: fresh or just reset)
@@ -27,6 +29,7 @@ class NoiseModel:
     ebit_fidelity: float = 0.97
     t_mem: float = 200.0       # us
     p2: float = 0.002
+    p_meas: float = 0.0        # readout error of every mid-circuit measurement (classical bit flip)
 
     @classmethod
     def from_net(cls, net):
@@ -82,13 +85,15 @@ def estimate(prog, sched, nm: NoiseModel):
                 log_idle += math.log(1 - r)
                 log_idle_avg += math.log(1 - 2 * r / 3)      # Haar-average state
                 idle_total += t
+    n_meas = sum(1 for o in prog.ops if o.kind == "meas")
+    log_m = n_meas * math.log(1 - nm.p_meas) if nm.p_meas > 0 else 0.0
     lam = 4 * (1 - nm.ebit_fidelity) / 3
     log_e = n_ebit * math.log(nm.ebit_fidelity)
     log_e_avg = n_ebit * math.log(1 - 0.8 * 15 / 16 * lam)
     log_g = n_2q * math.log(1 - 15 / 16 * nm.p2)
     log_g_avg = n_2q * math.log(1 - 0.8 * 15 / 16 * nm.p2)
-    return {"F_est": math.exp(log_e + log_g + log_idle),
-            "F_est_avg": math.exp(log_e_avg + log_g_avg + log_idle_avg),
+    return {"F_est": math.exp(log_e + log_g + log_idle + log_m),
+            "F_est_avg": math.exp(log_e_avg + log_g_avg + log_idle_avg + log_m), "n_meas": n_meas, "log_meas": log_m,
             "log_ebit": log_e, "log_gates": log_g, "log_idle": log_idle, "idle_us": idle_total,
             "n_ebit": n_ebit, "n_2q": n_2q}
 
@@ -113,6 +118,10 @@ def _sample_depol2(qc, wires, lam, rng):
         k = int(rng.integers(1, 16))
         _apply_pauli(qc, _PAULI[k // 4], wires[0])
         _apply_pauli(qc, _PAULI[k % 4], wires[1])
+
+
+def readout_flip(nm: NoiseModel, rng):
+    return nm.p_meas > 0 and rng.random() < nm.p_meas
 
 
 def after_op_noise(qc, op, wires, nm: NoiseModel, rng, ebit_wires=None):

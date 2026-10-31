@@ -79,8 +79,9 @@ def run(entry, budget, rounds, k):
                           for name, (f, trk, wall) in r.items()}
         log("seed %d: " % s + ", ".join(f"{n}={v['cost']:.3f}" for n, v in out["runs"][s].items()))
     out["log"] = logs
-    os.makedirs(os.path.join(ROOT, "results/genai"), exist_ok=True)
-    json.dump(out, open(os.path.join(ROOT, f"results/genai/{circ.name}.json"), "w"), indent=1, default=float)
+    outdir = os.path.join(ROOT, "results", "genai" + (f"_{os.environ['DQC_LLM_MODEL']}" if os.environ.get("DQC_LLM_MODEL", "sonnet") != "sonnet" else ""))
+    os.makedirs(outdir, exist_ok=True)
+    json.dump(out, open(os.path.join(outdir, f"{circ.name}.json"), "w"), indent=1, default=float)
     return circ.name
 
 

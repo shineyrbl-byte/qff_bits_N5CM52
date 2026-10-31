@@ -32,8 +32,12 @@ def interaction_matrix(circ, lo=0, hi=None, future_decay=0.0):
     return W
 
 
+UNLINKED = 6.0   # partition weight for QPUs without a quantum path (only cuts can cross)
+
+
 def hop_matrix(net: Network):
-    return np.array([[net.hops(a, b) for b in range(net.k)] for a in range(net.k)], dtype=float)
+    return np.array([[net.hops(a, b) if net.linked(a, b) else UNLINKED for b in range(net.k)]
+                     for a in range(net.k)], dtype=float)
 
 
 def objective(W, D, U, a):
@@ -162,10 +166,10 @@ def static_plan(circ, net, **kw):
     return Plan([0, circ.n_layers], static_partition(circ, net, **kw)[None, :], frozenset(), "static_kl")
 
 
-def windowed_plan(circ, net, n_slices, move_penalty=1.5, lookahead=0.5, seed=0):
+def windowed_plan(circ, net, n_slices, move_penalty=1.5, lookahead=0.5, seed=0, bounds=None):
     """Time-sliced partition: KL per slice on the slice's (look-ahead weighted) interaction
     graph, plus a unary penalty move_penalty * hops for moving a qubit from its previous QPU."""
-    bounds = slice_bounds(circ, n_slices)
+    bounds = bounds or slice_bounds(circ, n_slices)
     D = hop_matrix(net)
     caps = [q.data_capacity for q in net.qpus]
     rows = []

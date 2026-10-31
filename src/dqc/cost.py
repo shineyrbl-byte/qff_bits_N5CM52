@@ -95,9 +95,11 @@ def evaluate(circ, net: Network, plan: Plan, packing=True, choice="lookahead", c
     """Compile + schedule a plan and return its cost breakdown (or infeasibility reason)."""
     t0 = time.perf_counter()
     try:
-        if len(plan.cuts) > net.max_cuts:
-            raise InfeasiblePlan(f"{len(plan.cuts)} cuts > max_cuts {net.max_cuts}")
+        if len(plan.cuts) + len(plan.wire_cuts) > net.max_cuts:
+            raise InfeasiblePlan(f"{len(plan.cuts) + len(plan.wire_cuts)} cuts > max_cuts {net.max_cuts}")
         prog = Compiler(circ, net, packing=packing, control_choice=choice).compile(plan)
+        if prog.stats["n_cuts"] > net.max_cuts:
+            raise InfeasiblePlan(f"{prog.stats['n_cuts']} cuts (incl. forced wire cuts) > max_cuts {net.max_cuts}")
         sched = schedule(prog, net)
     except InfeasiblePlan as e:
         return {"feasible": False, "reason": str(e), "cost": float("inf")}
@@ -112,7 +114,7 @@ def evaluate(circ, net: Network, plan: Plan, packing=True, choice="lookahead", c
         cost += w.noise * (-np.log(nest["F_est_avg"]))
     res = {"feasible": True, "cost": cost, "ebits": st["ebits"], "sampling_overhead": o_s,
            "makespan": sched.makespan, "messages": st["messages"], "n_cuts": st["n_cuts"],
-           "state_teleports": st["n_state_teleports"], "gate_teleports": st["n_gate_teleports"],
+           "state_teleports": st["n_state_teleports"], "wire_cuts": st["n_wire_cuts"], "gate_teleports": st["n_gate_teleports"],
            "ebits_per_2q_gate": st["ebits_per_2q_gate"], "peak_comm": sched.peak_comm,
            "peak_data": sched.peak_data, "F_est": nest["F_est"] if nest else None, "F_est_avg": nest["F_est_avg"] if nest else None, "eval_ms": 1e3 * (time.perf_counter() - t0),
            "_prog": prog, "_sched": sched}

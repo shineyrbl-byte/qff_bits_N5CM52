@@ -23,7 +23,7 @@ from qiskit.quantum_info import Statevector
 from qiskit_aer import AerSimulator
 
 from .compiler import Program
-from .cutting import apply_label, cp_cut_terms, variants
+from .cutting import apply_label, cp_cut_terms, cut_terms, variants
 from .network import Network
 from .scheduler import Schedule
 
@@ -141,10 +141,10 @@ def build_circuit(prog: Program, sched: Schedule, net: Network, variant=None, me
     labels = {}
     if prog.cut_list:
         for (cid, _, th, _, _), j in zip(prog.cut_list, variant):
-            _, la, lb = cp_cut_terms(th)[j]
+            _, la, lb = cut_terms(th)[j]
             labels[(cid, 0)], labels[(cid, 1)] = la, lb
     if noise is not None:
-        from .noise import after_op_noise, idle_gaps, sample_dephasing
+        from .noise import after_op_noise, idle_gaps, readout_flip, sample_dephasing
         gaps = idle_gaps(prog, sched)
         rng = rng if rng is not None else np.random.default_rng(0)
     for i in sched.order:
@@ -170,7 +170,12 @@ def build_circuit(prog: Program, sched: Schedule, net: Network, variant=None, me
         elif k == "swap":
             qc.swap(*w)
         elif k == "meas":
+            flip = noise is not None and readout_flip(noise, rng)
+            if flip:
+                qc.x(w[0])
             qc.measure(w[0], mid[o.clbit])
+            if flip:
+                qc.x(w[0])
         elif k == "reset":
             qc.reset(w[0])
         elif k == "cond":
@@ -237,6 +242,8 @@ def verify_statevector(prog, sched, net, circ, branches=3, seed=7):
     state equals the ideal one (ancillas must all be back in |0>).  For plans with cuts the
     check runs on every combination of the non-measuring cut terms (I x I, Z x Z), whose
     exact logical reference is known; measuring terms are checked statistically in run_shots."""
+    if any(c[2] == "wire" for c in prog.cut_list):
+        return None   # a discarded wire leaves a mixed state: verified by the signed estimator instead
     if prog.cut_list:
         combos = list(itertools.product(*[(0, 1)] * len(prog.cut_list)))
     else:
@@ -347,7 +354,7 @@ def run_fragments(prog, sched, net, circ, shots_per_fragment=4000, seed=5):
         # choose a full variant consistent with these labels (other QPUs' labels irrelevant)
         combo = []
         for cid, _, th, _, _ in cuts:
-            terms = cp_cut_terms(th)
+            terms = cut_terms(th)
             want = (lab.get((cid, 0)), lab.get((cid, 1)))
             j = next(j for j, (_, la, lb) in enumerate(terms)
                      if (want[0] is None or la == want[0]) and (want[1] is None or lb == want[1]))
@@ -373,7 +380,7 @@ def run_fragments(prog, sched, net, circ, shots_per_fragment=4000, seed=5):
     for coef, combo in variants(thetas):
         labels = {}
         for (cid, _, th, _, _), j in zip(cuts, combo):
-            _, la, lb = cp_cut_terms(th)[j]
+            _, la, lb = cut_terms(th)[j]
             labels[(cid, 0)], labels[(cid, 1)] = la, lb
         parts = [frag_dist(p, tuple(labels[s] for s in sides_on[p])) for p in qpus]
         for combo_x in itertools.product(*[list(d.items()) for _, d in parts]):

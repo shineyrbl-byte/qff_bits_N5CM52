@@ -1,0 +1,37 @@
+{
+ "backend": "fake_torino",
+ "real": false,
+ "shots": 8000,
+ "job_id": null,
+ "versions": {
+  "direct": {
+   "tvd": 0.029452390997300647,
+   "tvd_std": 0.004674490180771058,
+   "two_qubit_gates": 5,
+   "depth": 22,
+   "ebits": 0,
+   "mid_circuit_measurements": 0,
+   "if_else": 0
+  },
+  "packed": {
+   "tvd": 0.07065924644992733,
+   "tvd_std": 0.003921037983132573,
+   "two_qubit_gates": 10,
+   "depth": 40,
+   "ebits": 1,
+   "mid_circuit_measurements": 2,
+   "if_else": 2
+  },
+  "unpacked": {
+   "tvd": 0.06426948961670045,
+   "tvd_std": 0.0045937467201872875,
+   "two_qubit_gates": 14,
+   "depth": 58,
+   "ebits": 3,
+   "mid_circuit_measurements": 6,
+   "if_else": 6
+  }
+ },
+ "tvd_shot_floor": 0.01289679038088873,
+ "wall_s": 6.069679021835327
+}

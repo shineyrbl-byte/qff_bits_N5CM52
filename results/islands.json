@@ -1,0 +1,457 @@
+[
+ {
+  "case": "handoff_8",
+  "network": {
+   "name": "islands_5-5",
+   "qpus": [
+    {
+     "name": "Q0",
+     "data_capacity": 5,
+     "comm_capacity": 2
+    },
+    {
+     "name": "Q1",
+     "data_capacity": 5,
+     "comm_capacity": 2
+    }
+   ],
+   "links": [],
+   "durations": {
+    "single_qubit": 0.05,
+    "two_qubit": 0.3,
+    "measure": 1.0,
+    "reset": 0.5,
+    "classical_latency": 1.0
+   },
+   "weights": {
+    "ebit": 1.0,
+    "sampling": 1.0,
+    "makespan": 0.05,
+    "messages": 0.1,
+    "noise": 0.0
+   },
+   "tolerance": {
+    "fidelity": 0.999,
+    "tvd": 0.05
+   },
+   "max_cuts": 2
+  },
+  "valid": true,
+  "plan": {
+   "bounds": [
+    0,
+    17,
+    34
+   ],
+   "assign": [
+    [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "cuts": [],
+   "source": "windowed_S2",
+   "wire_cuts": []
+  },
+  "cost": 15.205,
+  "ebits": 0,
+  "n_cuts": 1,
+  "wire_cuts": 1,
+  "state_teleports": 0,
+  "sampling_overhead": 15.0,
+  "makespan": 4.1,
+  "noiseless_signed_fidelity": 1.0480545439212081,
+  "fidelity_stderr": 0.051637679998583944,
+  "shots": 64000,
+  "tvd": 0.0856816839127193,
+  "parity": 0.0006250000000000144,
+  "parity_std": 0.014456664769233601,
+  "parity_exact": -0.01710766482430824
+ },
+ {
+  "case": "handoff_10",
+  "network": {
+   "name": "islands_6-6",
+   "qpus": [
+    {
+     "name": "Q0",
+     "data_capacity": 6,
+     "comm_capacity": 2
+    },
+    {
+     "name": "Q1",
+     "data_capacity": 6,
+     "comm_capacity": 2
+    }
+   ],
+   "links": [],
+   "durations": {
+    "single_qubit": 0.05,
+    "two_qubit": 0.3,
+    "measure": 1.0,
+    "reset": 0.5,
+    "classical_latency": 1.0
+   },
+   "weights": {
+    "ebit": 1.0,
+    "sampling": 1.0,
+    "makespan": 0.05,
+    "messages": 0.1,
+    "noise": 0.0
+   },
+   "tolerance": {
+    "fidelity": 0.999,
+    "tvd": 0.05
+   },
+   "max_cuts": 2
+  },
+  "valid": true,
+  "plan": {
+   "bounds": [
+    0,
+    21,
+    39
+   ],
+   "assign": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "cuts": [],
+   "source": "windowed_S2",
+   "wire_cuts": []
+  },
+  "cost": 15.235,
+  "ebits": 0,
+  "n_cuts": 1,
+  "wire_cuts": 1,
+  "state_teleports": 0,
+  "sampling_overhead": 15.0,
+  "makespan": 4.699999999999998,
+  "noiseless_signed_fidelity": 0.9404193077569519,
+  "fidelity_stderr": 0.05085357232733007,
+  "shots": 64000,
+  "tvd": 0.1456989587984261,
+  "parity": 0.002624999999999998,
+  "parity_std": 0.013584981367304108,
+  "parity_exact": 0.007259668401913665
+ },
+ {
+  "case": "clustered_10",
+  "network": {
+   "name": "islands_5-5",
+   "qpus": [
+    {
+     "name": "Q0",
+     "data_capacity": 5,
+     "comm_capacity": 2
+    },
+    {
+     "name": "Q1",
+     "data_capacity": 5,
+     "comm_capacity": 2
+    }
+   ],
+   "links": [],
+   "durations": {
+    "single_qubit": 0.05,
+    "two_qubit": 0.3,
+    "measure": 1.0,
+    "reset": 0.5,
+    "classical_latency": 1.0
+   },
+   "weights": {
+    "ebit": 1.0,
+    "sampling": 1.0,
+    "makespan": 0.05,
+    "messages": 0.1,
+    "noise": 0.0
+   },
+   "tolerance": {
+    "fidelity": 0.999,
+    "tvd": 0.05
+   },
+   "max_cuts": 2
+  },
+  "valid": true,
+  "plan": {
+   "bounds": [
+    0,
+    23
+   ],
+   "assign": [
+    [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "cuts": [],
+   "source": "static_kl",
+   "wire_cuts": []
+  },
+  "cost": 8.920197951861622,
+  "ebits": 0,
+  "n_cuts": 2,
+  "wire_cuts": 0,
+  "state_teleports": 0,
+  "sampling_overhead": 8.712697951861623,
+  "makespan": 4.1499999999999995,
+  "noiseless_signed_fidelity": 0.9912170001527678,
+  "fidelity_stderr": 0.025658873115619055,
+  "shots": 38843,
+  "tvd": 0.13770329229367254,
+  "parity": 0.03168255415256355,
+  "parity_std": 0.01821521443046484,
+  "parity_exact": 0.01946320915036331
+ },
+ {
+  "case": "handoff_10 (3 QPUs, Q0-Q1 linked, Q2 isolated)",
+  "network": {
+   "name": "islands_4-4-4",
+   "qpus": [
+    {
+     "name": "Q0",
+     "data_capacity": 4,
+     "comm_capacity": 2
+    },
+    {
+     "name": "Q1",
+     "data_capacity": 4,
+     "comm_capacity": 2
+    },
+    {
+     "name": "Q2",
+     "data_capacity": 4,
+     "comm_capacity": 2
+    }
+   ],
+   "links": [
+    {
+     "a": 0,
+     "b": 1,
+     "ebit_rate": 0.25
+    }
+   ],
+   "durations": {
+    "single_qubit": 0.05,
+    "two_qubit": 0.3,
+    "measure": 1.0,
+    "reset": 0.5,
+    "classical_latency": 1.0
+   },
+   "weights": {
+    "ebit": 1.0,
+    "sampling": 1.0,
+    "makespan": 0.05,
+    "messages": 0.1,
+    "noise": 0.0
+   },
+   "tolerance": {
+    "fidelity": 0.999,
+    "tvd": 0.05
+   },
+   "max_cuts": 2
+  },
+  "valid": false,
+  "plan": {
+   "bounds": [
+    0,
+    39
+   ],
+   "assign": [
+    [
+     1,
+     1,
+     1,
+     1,
+     0,
+     2,
+     2,
+     0,
+     0,
+     0
+    ]
+   ],
+   "cuts": [],
+   "source": "static_kl",
+   "wire_cuts": []
+  },
+  "reason": "6 cuts (incl. forced wire cuts) > max_cuts 2"
+ },
+ {
+  "case": "handoff_10 (3 QPUs: Q0-Q1 linked with 3 qubits each, Q2 isolated with 6)",
+  "network": {
+   "name": "islands_3-3-6",
+   "qpus": [
+    {
+     "name": "Q0",
+     "data_capacity": 3,
+     "comm_capacity": 2
+    },
+    {
+     "name": "Q1",
+     "data_capacity": 3,
+     "comm_capacity": 2
+    },
+    {
+     "name": "Q2",
+     "data_capacity": 6,
+     "comm_capacity": 2
+    }
+   ],
+   "links": [
+    {
+     "a": 0,
+     "b": 1,
+     "ebit_rate": 0.25
+    }
+   ],
+   "durations": {
+    "single_qubit": 0.05,
+    "two_qubit": 0.3,
+    "measure": 1.0,
+    "reset": 0.5,
+    "classical_latency": 1.0
+   },
+   "weights": {
+    "ebit": 1.0,
+    "sampling": 1.0,
+    "makespan": 0.05,
+    "messages": 0.1,
+    "noise": 0.0
+   },
+   "tolerance": {
+    "fidelity": 0.999,
+    "tvd": 0.05
+   },
+   "max_cuts": 2
+  },
+  "valid": true,
+  "plan": {
+   "bounds": [
+    0,
+    11,
+    22,
+    30,
+    39
+   ],
+   "assign": [
+    [
+     0,
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   ],
+   "cuts": [],
+   "source": "windowed_S4",
+   "wire_cuts": [
+    [
+     2,
+     4
+    ]
+   ]
+  },
+  "cost": 128.0592399884202,
+  "ebits": 3,
+  "n_cuts": 2,
+  "wire_cuts": 1,
+  "state_teleports": 0,
+  "sampling_overhead": 123.43923998842018,
+  "makespan": 20.400000000000016,
+  "noiseless_signed_fidelity": 0.9505806680799368,
+  "fidelity_stderr": 0.09571896888605416,
+  "shots": 497744,
+  "tvd": 0.10826287741546824,
+  "parity": 0.02590742739259505,
+  "parity_std": 0.017111130635269766,
+  "parity_exact": 0.007259668401913665
+ }
+]

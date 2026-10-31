@@ -24,11 +24,7 @@ import numpy as np
 
 from .cutting import gamma
 from .ir import LogicalCircuit
-from .network import Network
-
-
-class InfeasiblePlan(Exception):
-    pass
+from .network import InfeasiblePlan, Network  # noqa: F401  (re-exported)
 
 
 @dataclass
@@ -37,24 +33,27 @@ class Plan:
     assign: np.ndarray      # (S, n) QPU of each logical qubit in each slice
     cuts: frozenset = frozenset()   # op.idx of CP gates covered by cutting
     source: str = "manual"
+    wire_cuts: frozenset = frozenset()  # (slice, qubit): the move INTO this slice is a wire cut
 
     @property
     def n_slices(self):
         return len(self.bounds) - 1
 
     def copy(self, **kw):
-        d = dict(bounds=list(self.bounds), assign=self.assign.copy(), cuts=self.cuts, source=self.source)
+        d = dict(bounds=list(self.bounds), assign=self.assign.copy(), cuts=self.cuts, source=self.source,
+                 wire_cuts=self.wire_cuts)
         d.update(kw)
         return Plan(**d)
 
     def to_dict(self):
         return {"bounds": list(map(int, self.bounds)), "assign": self.assign.tolist(),
-                "cuts": sorted(int(c) for c in self.cuts), "source": self.source}
+                "cuts": sorted(int(c) for c in self.cuts), "source": self.source,
+                "wire_cuts": sorted([int(a), int(b)] for a, b in self.wire_cuts)}
 
     @classmethod
     def from_dict(cls, d):
         return cls(list(d["bounds"]), np.array(d["assign"], dtype=int), frozenset(d.get("cuts", [])),
-                   d.get("source", "loaded"))
+                   d.get("source", "loaded"), frozenset(tuple(x) for x in d.get("wire_cuts", [])))
 
     def slice_of_layer(self, layer):
         return int(np.searchsorted(self.bounds, layer, side="right") - 1)
@@ -267,10 +266,39 @@ class Compiler:
         self._op("swap", (dest,), (("t", tb), ("d", dest, s)), releases=(tb,), tag=tag)
         self.slot[q] = s
 
-    def _migrate(self, new_assign):
+    def _wire_out(self, q, dest):
+        """Source side of a wire cut: basis measurement (variant-dependent), then reset."""
+        A = self.loc[q]
+        cid = len(self.cut_list)
+        src = self._slot(q)
+        self._op("cut", (A,), (src,), cut=(cid, 0), tag=f"W{cid}")
+        self._op("reset", (A,), (src,), tag=f"W{cid}")
+        self.free[A].append(self.slot[q])
+        self.cut_list.append((cid, -1, "wire", (q, A), (q, dest)))
+        self.comm_plan.append({"type": "wire_cut", "id": f"W{cid}", "qubit": q, "from_qpu": A, "to_qpu": dest,
+                               "gamma": 4.0, "linked": self.net.linked(A, dest)})
+        self.loc[q], self.slot[q] = dest, None
+        self.preps.append((q, dest, cid))
+
+    def _wire_in(self, q, dest, cid):
+        """Destination side of a wire cut: prepare an eigenstate on a fresh data slot."""
+        s = self.free[dest].pop(0)
+        self._op("cut", (dest,), (("d", dest, s),), cut=(cid, 1), tag=f"W{cid}",
+                 duration=self.net.durations.single_qubit)
+        self.slot[q] = s
+
+    def _migrate(self, new_assign, sl=None):
         self._close_where(lambda g: True)
         moves = [(q, int(new_assign[q])) for q in range(self.c.n) if self.loc[q] != new_assign[q]]
-        while moves or self.landing:
+        for mv in list(moves):
+            if (sl, mv[0]) in self.plan.wire_cuts or not self.net.linked(self.loc[mv[0]], mv[1]):
+                moves.remove(mv)
+                self._wire_out(*mv)
+        while moves or self.landing or self.preps:
+            for pr in list(self.preps):
+                if self.free[pr[1]]:
+                    self.preps.remove(pr)
+                    self._wire_in(*pr)
             for h in list(self.landing):
                 if self.free[h[1]]:
                     self.landing.remove(h)
@@ -291,7 +319,8 @@ class Compiler:
                     mv = moves[0]
                 moves.remove(mv)
                 self._teleport(*mv, hold=True)
-            elif not moves and self.landing and not any(self.free[h[1]] for h in self.landing):
+            elif not moves and (self.landing or self.preps) and not any(
+                    self.free[h[1]] for h in self.landing + self.preps):
                 raise InfeasiblePlan("migration deadlock")
 
     # ------------------------------------------------------------ main
@@ -309,7 +338,7 @@ class Compiler:
                     raise InfeasiblePlan(f"slice {s}: QPU {p} holds {cnt} > capacity")
         self.ops, self.n_tokens, self.token_qpu, self.n_clbits = [], 0, {}, 0
         self.ebits = self.messages = 0
-        self.comm_plan, self.groups, self.landing, self.cut_list = [], {}, [], []
+        self.comm_plan, self.groups, self.landing, self.cut_list, self.preps = [], {}, [], [], []
         self.loc, self.slot = {}, {}
         self.free = {p: list(range(net.qpus[p].data_capacity)) for p in range(net.k)}
         for q in range(n):
@@ -322,7 +351,7 @@ class Compiler:
             new_sl = plan.slice_of_layer(o.layer)
             while sl < new_sl:
                 sl += 1
-                self._migrate(plan.assign[sl])
+                self._migrate(plan.assign[sl], sl)
             if not o.is_2q:
                 q = o.qubits[0]
                 if not o.diagonal:
@@ -336,7 +365,7 @@ class Compiler:
                 self._op("g2", (A,), (self._slot(q1), self._slot(q2)), gate="cp", params=o.params,
                          tag=f"L{o.idx}")
                 continue
-            if o.idx in plan.cuts:
+            if o.idx in plan.cuts or not self.net.linked(A, B):   # unlinked QPUs: cutting is forced
                 cid = len(self.cut_list)
                 th = o.theta
                 for q, side in ((q1, 0), (q2, 1)):
@@ -368,6 +397,7 @@ class Compiler:
         stats = {"ebits": self.ebits, "messages": self.messages, "n_cuts": len(self.cut_list),
                  "cut_thetas": thetas, "n_gate_teleports": sum(1 for c in self.comm_plan if c["type"] == "gate_teleport"),
                  "n_state_teleports": sum(1 for c in self.comm_plan if c["type"] == "state_teleport"),
+                 "n_wire_cuts": sum(1 for c in self.comm_plan if c["type"] == "wire_cut"),
                  "nonlocal_gates_teleported": sum(len(c["gates"]) for c in self.comm_plan if c["type"] == "gate_teleport"),
                  "two_qubit_gates": n2q, "ebits_per_2q_gate": self.ebits / max(n2q, 1)}
         return Program(self.ops, self.n_tokens, self.token_qpu, self.n_clbits, final, initial,
