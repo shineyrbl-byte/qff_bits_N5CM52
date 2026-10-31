@@ -1,0 +1,37 @@
+{
+ "backend": "fake_kingston",
+ "real": false,
+ "shots": 4000,
+ "job_id": null,
+ "versions": {
+  "direct": {
+   "tvd": 0.02758920356246955,
+   "tvd_std": 0.0039149983349946035,
+   "two_qubit_gates": 5,
+   "depth": 20,
+   "ebits": 0,
+   "mid_circuit_measurements": 0,
+   "if_else": 0
+  },
+  "packed": {
+   "tvd": 0.03204042868654817,
+   "tvd_std": 0.0009860503797844225,
+   "two_qubit_gates": 10,
+   "depth": 40,
+   "ebits": 1,
+   "mid_circuit_measurements": 2,
+   "if_else": 2
+  },
+  "unpacked": {
+   "tvd": 0.042015188452286335,
+   "tvd_std": 0.004495408733980372,
+   "two_qubit_gates": 17,
+   "depth": 64,
+   "ebits": 3,
+   "mid_circuit_measurements": 6,
+   "if_else": 6
+  }
+ },
+ "tvd_shot_floor": 0.0183971909487313,
+ "wall_s": 7.037611961364746
+}

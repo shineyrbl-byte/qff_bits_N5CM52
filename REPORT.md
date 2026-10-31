@@ -546,7 +546,7 @@ gates out to 3 qubits on the "other QPU":
 Each version is transpiled to the device's native gates and qubit connectivity and runs through
 Qiskit Runtime's `SamplerV2` with real mid-circuit measurements and `if_test` feed-forward. Both
 "QPUs" sit on one chip. Below: the device model `fake_torino` (Aer with the device's calibrated noise),
-8000 shots × 5 repeats; a real-hardware run is §10.6.
+8000 shots × 5 repeats; the real-hardware run is §10.6.
 
 | version | e-bits | mid-circuit meas. | feed-forward ops | 2q gates (after routing) | TVD to ideal |
 |---|---|---|---|---|---|
@@ -563,6 +563,40 @@ much less. Packing reduces the *expected number* of errors but makes each error 
 the model includes readout errors, the cost estimate penalises every measurement, but it does not yet
 capture this correlation. Capping group size by readout error, or repeating mid-circuit measurements,
 are natural next steps.
+
+### 10.6 Real IBM quantum hardware (ibm_kingston)
+
+The same three versions as §10.5 ran on the **real 156-qubit IBM Heron processor `ibm_kingston`**
+through Qiskit Runtime (open plan): 4000 shots × 3 repeats per version, job `dbiolctep8hs73aob6ug`. They are
+compared with the calibrated model of the same device.
+
+![hardware](figures/hardware.png)
+
+| version | e-bits | mid-circuit meas. / feed-forward | 2q gates after routing | TVD, device model | **TVD, real hardware** |
+|---|---|---|---|---|---|
+| direct (not distributed) | 0 | 0 / 0 | 5 | 0.028 ± 0.004 | **0.037 ± 0.004** |
+| distributed, packed | 1 | 2 / 2 | 10 | 0.032 ± 0.001 | **0.109 ± 0.006** |
+| distributed, unpacked | 3 | 6 / 6 | 17 | 0.042 ± 0.004 | **0.458 ± 0.011** |
+
+(shot-noise floor 0.018)
+
+* **The distributed protocols run correctly on real hardware.** Mid-circuit measurement, classical
+  feed-forward and Pauli corrections produce the intended output: packed TVD 0.11, against 0.037 for
+  the undistributed circuit.
+* **Gate packing reduces the error about 4× on the real device** (0.109 vs 0.458). This is much larger
+  than the calibrated model predicts (0.032 vs 0.042). The model includes gate, readout and relaxation
+  errors but not the real cost of each feed-forward round, during which the other qubits wait for the
+  classical result and decohere. Packing needs one round instead of three. On this real backend,
+  saving e-bits and messages with packing matters more than any of our simulations suggested.
+* On the Torino model (§10.5, higher readout error, no real feed-forward latency) packing did not
+  help. The correlated-readout effect and the feed-forward-latency effect pull in opposite
+  directions; on the real Heron chip the latency effect dominates.
+* **Caveat:** both "QPUs" sit on one physical chip, so the e-bit is made by a local H + CX rather than
+  by a network link. The experiment validates the dynamic-circuit protocols and the value of packing,
+  not a real inter-chip link.
+
+Reproduce with `python scripts/run_hardware.py --backend ibm_kingston --real` (needs a saved IBM
+Quantum account); raw results are in `results/hardware_ibm_kingston.json`.
 
 ### 10.7 Notebook walkthrough and interactive explorer
 

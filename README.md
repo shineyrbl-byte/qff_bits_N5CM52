@@ -28,6 +28,7 @@ QuantumCircuit / QASM ──► IR (1q gates + CP(θ)) ──► partitioner ─
 * **Gate cutting** of CP(θ) by a quasi-probability decomposition derived and implemented from scratch (no cutting library): 6 local terms with signed coefficients, γ = 1 + 2|sin(θ/2)|. Small-angle QFT phases are cheap to cut (γ² ≈ 1.05–1.4), CZ is expensive (γ² = 9); the optimiser trades this off against e-bits.
 * **Wire cutting** (8-term identity, from scratch): hand a qubit from one QPU to another with *no* e-bit; 10 independent fragment circuits replace the link.
 * **Noise-aware compilation**: imperfect e-bits, waiting-time dephasing and gate errors; a fidelity estimate from the schedule (r = 0.96 against noisy Aer trajectories) can be added to the cost.
+* **Real IBM quantum hardware**: the gate-teleportation protocols ran as dynamic circuits (mid-circuit measurement + feed-forward) on the 156-qubit `ibm_kingston`; gate packing cut the output error **4×** (TVD 0.11 vs 0.46), job `dbiolctep8hs73aob6ug`.
 * **Qubit reuse** (§3.3): measure-and-reset finished logical qubits. A 12-qubit GHZ chain runs on 2 physical qubits, exactly.
 * Everything executes on **Qiskit Aer** as dynamic circuits with QPU-local registers (`Q0_d`, `Q0_c`, …), mid-circuit measurements and classical feed-forward, and is checked against the original circuit.
 
@@ -50,6 +51,10 @@ DQC_LLM_OFFLINE=1 python scripts/run_agent.py   # GenAI v2 (interleaved agent) a
 python scripts/run_noise.py               # noise-aware compilation + noisy Aer trajectories
 python scripts/run_reuse.py               # qubit reuse, exact verification
 python scripts/run_wirecut.py             # wire cutting, exact + shot reconstruction
+python scripts/run_islands.py             # QPUs without quantum links: forced gate/wire cuts
+python scripts/run_device_noise.py        # noise + timing calibrated on IBM devices
+python scripts/run_hardware.py --backend fake_kingston          # protocols on a calibrated device model
+python scripts/run_hardware.py --backend ibm_kingston --real    # ...and on real IBM hardware (saved account needed)
 ```
 
 `run_genai.py` without `DQC_LLM_OFFLINE` makes new LLM calls through `ANTHROPIC_API_KEY` (Anthropic SDK) or, if no key is set, the local `claude` CLI. No credentials are stored in the repository.

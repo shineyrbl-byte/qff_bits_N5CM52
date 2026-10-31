@@ -1,0 +1,37 @@
+{
+ "backend": "ibm_kingston",
+ "real": true,
+ "shots": 4000,
+ "job_id": "dbiolctep8hs73aob6ug",
+ "versions": {
+  "direct": {
+   "tvd": 0.03662409519414631,
+   "tvd_std": 0.00427753136656046,
+   "two_qubit_gates": 5,
+   "depth": 22,
+   "ebits": 0,
+   "mid_circuit_measurements": 0,
+   "if_else": 0
+  },
+  "packed": {
+   "tvd": 0.10943971483731023,
+   "tvd_std": 0.0057428168409700215,
+   "two_qubit_gates": 10,
+   "depth": 39,
+   "ebits": 1,
+   "mid_circuit_measurements": 2,
+   "if_else": 2
+  },
+  "unpacked": {
+   "tvd": 0.458151686262416,
+   "tvd_std": 0.010868623444359304,
+   "two_qubit_gates": 17,
+   "depth": 64,
+   "ebits": 3,
+   "mid_circuit_measurements": 6,
+   "if_else": 6
+  }
+ },
+ "tvd_shot_floor": 0.0183971909487313,
+ "wall_s": 102.75644516944885
+}

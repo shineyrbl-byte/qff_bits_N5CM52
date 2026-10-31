@@ -243,6 +243,33 @@ def fig_noise():
     plt.close(fig)
 
 
+def fig_hardware():
+    pr = os.path.join(ROOT, "results/hardware_ibm_kingston.json")
+    pm = os.path.join(ROOT, "results/hardware_fake_kingston.json")
+    if not (os.path.exists(pr) and os.path.exists(pm)):
+        return
+    real, model = json.load(open(pr)), json.load(open(pm))
+    names = ["direct", "packed", "unpacked"]
+    labels = ["direct\n(not distributed)", "distributed, packed\n(1 e-bit)", "distributed, unpacked\n(3 e-bits)"]
+    x = np.arange(3)
+    fig, ax = plt.subplots(figsize=(8, 3.4))
+    for i, (d, lab) in enumerate(((model, "calibrated device model (fake_kingston)"), (real, "real IBM hardware (ibm_kingston)"))):
+        v = [d["versions"][n]["tvd"] for n in names]
+        e = [d["versions"][n].get("tvd_std") or 0 for n in names]
+        ax.bar(x + (i - 0.5) * 0.36, v, 0.33, color=S[i], label=lab, zorder=3, yerr=e, ecolor=INK2, capsize=2,
+               error_kw={"lw": 0.8})
+        for xi, vi in zip(x, v):
+            ax.text(xi + (i - 0.5) * 0.36, vi + 0.012, f"{vi:.3f}", ha="center", fontsize=8, color=INK2)
+    ax.axhline(real["tvd_shot_floor"], color=INK2, lw=1, ls=":", label="shot-noise floor")
+    ax.set_xticks(x, labels)
+    ax.set_ylabel("TVD to ideal output (lower is better)")
+    ax.set_title("Gate teleportation as real dynamic circuits on IBM hardware: packing cuts the error 4x", loc="left")
+    ax.legend(loc="upper left", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(f"{FIG}/hardware.png", dpi=170)
+    plt.close(fig)
+
+
 def load_agent():
     out = {}
     for f in sorted(glob.glob(os.path.join(ROOT, "results/agent/*.json"))):
@@ -278,6 +305,7 @@ if __name__ == "__main__":
     fig_timeline("qft_8")
     tables(summ, g)
     fig_noise()
+    fig_hardware()
     a = load_agent()
     if a:
         agent_table(a)
