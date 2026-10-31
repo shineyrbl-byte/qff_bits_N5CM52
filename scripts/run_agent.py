@@ -18,12 +18,14 @@ def one(entry, seeds, budget, rounds, k):
     log = lambda m: print(f"[{circ.name}] {m}", flush=True)
     out = {"instance": circ.name, "network": net.name, "budget": budget, "rounds": rounds, "k": k, "runs": []}
     for s in seeds:
-        for kick in ("none", "random", "llm"):
+        for kick in (os.environ.get("DQC_AGENT_KICKS", "none,random,llm").split(",")):
             r = run_agent(circ, net, budget=budget, rounds=rounds, k=k, seed=s, kick=kick, log=log)
             out["runs"].append(r)
             log(f"seed {s} {kick:6s} cost={r['cost']:.3f} valid={r['valid']} kicks_beating_incumbent={r['kicks_beating_incumbent']}")
-    os.makedirs(os.path.join(ROOT, "results/agent"), exist_ok=True)
-    json.dump(out, open(os.path.join(ROOT, f"results/agent/{circ.name}.json"), "w"), indent=1, default=float)
+    model = os.environ.get("DQC_LLM_MODEL", "sonnet")
+    outdir = os.path.join(ROOT, "results", "agent" + ("" if model == "sonnet" else f"_{model}"))
+    os.makedirs(outdir, exist_ok=True)
+    json.dump(out, open(os.path.join(outdir, f"{circ.name}.json"), "w"), indent=1, default=float)
     return circ.name
 
 

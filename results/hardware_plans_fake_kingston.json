@@ -1,0 +1,48 @@
+{
+ "backend": "fake_kingston",
+ "real": false,
+ "job_id": null,
+ "wall_s": 171.27884793281555,
+ "plans": {
+  "direct": {
+   "tvd": 0.14500483600694422,
+   "hellinger_fidelity": 0.9490713372153492,
+   "parity": 0.0635,
+   "parity_exact": 0.13764337533351828,
+   "shots": 4000,
+   "ebits": 0,
+   "messages": 0,
+   "cuts": 0,
+   "two_qubit_gates": 92,
+   "depth": 216,
+   "if_else": 0
+  },
+  "baseline": {
+   "tvd": 0.24096117963870076,
+   "hellinger_fidelity": 0.888496981485077,
+   "parity": 0.038000000000000006,
+   "parity_exact": 0.13764337533351828,
+   "shots": 4000,
+   "ebits": 15,
+   "messages": 30,
+   "cuts": 0,
+   "two_qubit_gates": 243,
+   "depth": 330,
+   "if_else": 30
+  },
+  "optimised": {
+   "tvd": 0.1736310370345548,
+   "hellinger_fidelity": 0.9334628452174609,
+   "parity": 0.09507905130335409,
+   "parity_exact": 0.13764337533351828,
+   "shots": 4921,
+   "ebits": 4,
+   "messages": 6,
+   "cuts": 1,
+   "two_qubit_gates": 120,
+   "depth": 213,
+   "if_else": 8
+  }
+ },
+ "tvd_shot_floor": 0.060684662499864664
+}
