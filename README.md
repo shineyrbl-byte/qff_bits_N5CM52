@@ -6,7 +6,7 @@
 |---|---|
 | Team | `TEAM-N5CM52` (solo) |
 | Member | Avisha Srivastava — f20240273@goa.bits-pilani.ac.in |
-| Repository | `qff_bits_TEAM-N5CM52` (private) |
+| Repository | `qff_bits_N5CM52` (private) |
 
 A complete software stack that makes a network of small simulated QPUs usable as one machine:
 
